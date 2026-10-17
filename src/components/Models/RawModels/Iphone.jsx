@@ -3,7 +3,7 @@ import React from 'react';
 
 export function Iphone(props) {
   const { nodes, materials } = useGLTF('/models/iphone.glb');
-  const screenTexture = useTexture('/domapp.jpeg');
+  const screenTexture = useTexture(props.screen ?? '/domapp.jpeg');
 
   return (
     <group {...props} dispose={null}>

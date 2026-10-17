@@ -9,9 +9,10 @@ import { useMediaQuery } from "react-responsive";
 
 interface IphoneModelProps {
   activeProject: string
+  screen?: string
 }
 
-const IphoneModel = ({activeProject}: IphoneModelProps) => {
+const IphoneModel = ({activeProject, screen}: IphoneModelProps) => {
   const canvasRef = useRef(null);
   const [shouldAnimate, setShouldAnimate] = useState(false);
   const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
@@ -56,7 +57,7 @@ const IphoneModel = ({activeProject}: IphoneModelProps) => {
 
         <Suspense fallback={null}>
           <Float rotationIntensity={ 0.4 } >
-            <Iphone animate={shouldAnimate} scale={0.017} position={[0, isMobile ? 0 : -1.3, 0]} activeProject={activeProject}/>          
+            <Iphone animate={shouldAnimate} scale={0.017} position={[0, isMobile ? 0 : -1.3, 0]} activeProject={activeProject} screen={screen}/>          
           </Float>
             <PcLights />
         </Suspense>

@@ -97,7 +97,7 @@ const AboutSection = () => {
       {/* PDF Preview Modal */}
       <CVModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <iframe
-          src="/LuigiDiLoretoCV.pdf"
+          src="/Luigi_Di_Loreto_CV.pdf"
           className="w-full h-full"
           title="CV PDF Preview"
         />

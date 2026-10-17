@@ -6,6 +6,8 @@ export type Projects = {
   bullets?: string[]
   showButton?: boolean;
   isTryable?: boolean;
+  storeUrl?: string;
+  screen?: string;
 }
   
 export type Icon = {

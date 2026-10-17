@@ -11,7 +11,16 @@ import ProjectModal from "../components/ProjectModal";
 
 const projects: Projects[] = [
   {
+    name: "StreetFrames",
+    description: "Available on the App Store.",
+    url: "https://apps.apple.com/it/app/streetframes/id6762150521",
+    showButton: false,
+    storeUrl: "https://apps.apple.com/it/app/streetframes/id6762150521",
+    screen: "/sf_screen.jpeg",
+  },
+  {
     name: "Days of Milan App",
+    screen: "/domapp.jpeg",
     description: "Restaurants, bars events and much more to explore.",
     url: "https://alessias-flat.vercel.app",
     showButton: false,
@@ -72,6 +81,21 @@ const MobileProjectsSection = () => {
                       />
                     </motion.div>
                   )}
+                  {activeProject === project.url && project.storeUrl && (
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.4, delay: 0.3 }}
+                      className="mt-2 flex justify-end"
+                    >
+                      <CustomButton
+                        text="Vedi su App Store"
+                        sx="!p-2"
+                        fontSize={14}
+                        onClick={() => { window.open(project.storeUrl, "_blank", "noopener,noreferrer"); track('project_store', { project: project.name }); }}
+                      />
+                    </motion.div>
+                  )}
                 </div>
               ))}
             </div>
@@ -81,7 +105,7 @@ const MobileProjectsSection = () => {
         {/* LEFT: 3D Model or Visual */}
         <figure className="opacity-0 xl:opacity-100">
           <div className="hero-3d-layout-left">
-            <IphoneModel activeProject={activeProject}/>
+            <IphoneModel activeProject={activeProject} screen={projects.find((p) => p.url === activeProject)?.screen}/>
           </div>
         </figure>
       </div>
