@@ -1,21 +1,26 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
-import Layout from "./pages/Layout";
-import Home from "./pages/Home";
+import Hero from "./sections/Hero";
+import About from "./sections/About";
+import { Lab, SelectedWork } from "./sections/Work";
+import Services from "./sections/Services";
+import Contact from "./sections/Contact";
+import Dock from "./swarm/Dock";
+import Motion from "./motion/Motion";
 
-function App() {
-  return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-      <Analytics />
-    </>
-  );
-}
+const App = () => (
+  <>
+    <main>
+      <Hero />
+      <SelectedWork />
+      <Services />
+      <About />
+      <Lab />
+      <Contact />
+    </main>
+    <Dock />
+    <Motion />
+    <Analytics />
+  </>
+);
 
-export default App
+export default App;

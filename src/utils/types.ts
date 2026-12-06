@@ -1,21 +1,19 @@
-export type Projects = {
+export type Project = {
   name: string;
   description: string;
-  url: string;
-  icons?: Icon[]
-  bullets?: string[]
-  showButton?: boolean;
-  isTryable?: boolean;
+  /** Who it was for, e.g. "Client" or "Joivy". */
+  client?: string;
+  /** The headline result, shown big on the card, e.g. "+40% monthly visits". */
+  impact?: string;
+  url?: string;
   storeUrl?: string;
-  screen?: string;
-}
-  
-export type Icon = {
-  name: string;
-  url: string;
-}
+  image?: string;
+  stack?: string[];
+  bullets?: string[];
+  isTryable?: boolean;
+};
 
 export type Message = {
-  sender: "user" | "system", 
-  content: string
-}
+  sender: "user" | "system";
+  content: string;
+};
