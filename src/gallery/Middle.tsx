@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { track } from "@vercel/analytics";
-import { caseStudies, mobileProjects, showcaseProjects } from "../data/projects";
+import {
+  caseStudies,
+  mobileProjects,
+  showcaseProjects,
+} from "../data/projects";
 import type { Project } from "../utils/types";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -11,10 +15,18 @@ const byName = (name: string) => caseStudies.find((p) => p.name === name)!;
 
 const splitLabel = (bullet: string) => {
   const match = bullet.match(/^(Problem|What I did|Result):\s*(.*)$/);
-  return match ? { label: match[1], text: match[2] } : { label: null, text: bullet };
+  return match
+    ? { label: match[1], text: match[2] }
+    : { label: null, text: bullet };
 };
 
-export const CaseDialog = ({ project, onClose }: { project: Project | null; onClose: () => void }) => {
+export const CaseDialog = ({
+  project,
+  onClose,
+}: {
+  project: Project | null;
+  onClose: () => void;
+}) => {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (project) ref.current?.showModal();
@@ -32,14 +44,27 @@ export const CaseDialog = ({ project, onClose }: { project: Project | null; onCl
     >
       {project && (
         <article className="g-modal-body">
-          <button type="button" className="g-modal-close" onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            className="g-modal-close"
+            onClick={onClose}
+            aria-label="Close"
+          >
             ×
           </button>
           {project.client && <p className="g-eyebrow">{project.client}</p>}
           <h3 className="g-h2">{project.name}</h3>
           {project.impact && <p className="g-modal-impact">{project.impact}</p>}
           <p className="g-lede">{project.description}</p>
-          {project.image && <img className="g-modal-shot" src={project.image} alt="" width={1280} height={800} />}
+          {project.image && (
+            <img
+              className="g-modal-shot"
+              src={project.image}
+              alt=""
+              width={1280}
+              height={800}
+            />
+          )}
           <dl className="g-modal-points">
             {project.bullets?.map((b) => {
               const { label, text } = splitLabel(b);
@@ -59,7 +84,12 @@ export const CaseDialog = ({ project, onClose }: { project: Project | null; onCl
             </ul>
           )}
           {project.url && (
-            <a className="g-btn g-btn--dark" href={project.url} target="_blank" rel="noopener noreferrer">
+            <a
+              className="g-btn g-btn--dark"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Visit site ↗
             </a>
           )}
@@ -77,10 +107,11 @@ const SHEETS: Record<"client" | "lab", { label: string; papers: Paper[] }> = {
   client: {
     label: "Client work",
     papers: [
-      { name: "Alessia's Flat", src: "/img/shot-alessia.jpg" },
+      // same order as the hero deck: those cards land on these papers
       { name: "Alessandro Scafati", src: "/img/shot-scafati.jpg" },
       { name: "Days of Milan", src: "/img/domapp.jpg" },
       { name: "Nights of Milan", src: "/img/event4.jpg" },
+      { name: "Alessia's Flat", src: "/img/shot-alessia.jpg" },
       { name: "StreetFrames", src: "/img/sf_screen.jpg" },
       { name: "Events", src: "/img/event1.jpg" },
     ],
@@ -117,7 +148,15 @@ export const Folder = () => {
     gsap.fromTo(
       `.g-sheet--${front} .g-paper`,
       { y: 60, opacity: 0, rotation: () => gsap.utils.random(-8, 8) },
-      { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "power3.out", stagger: 0.05, delay: 0.15 },
+      {
+        y: 0,
+        opacity: 1,
+        rotation: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: 0.05,
+        delay: 0.15,
+      },
     );
   }, [front]);
 
@@ -133,8 +172,8 @@ export const Folder = () => {
           of my work.
         </h2>
         <p className="g-lede g-reveal">
-          Client work that ships with numbers attached, and a lab where I explore motion, 3D and AI to bring fresh
-          ideas back to production.
+          Client work that ships with numbers attached, and a lab where I
+          explore motion, 3D and AI to bring fresh ideas back to production.
         </p>
         <a className="g-btn g-btn--light g-btn--sm g-reveal" href="#work">
           Read more
@@ -153,7 +192,10 @@ export const Folder = () => {
           const sheet = SHEETS[key];
           const isFront = front === key;
           return (
-            <div key={key} className={`g-sheet g-sheet--${key} ${isFront ? "is-front" : "is-back"}`}>
+            <div
+              key={key}
+              className={`g-sheet g-sheet--${key} ${isFront ? "is-front" : "is-back"}`}
+            >
               <button
                 type="button"
                 className="g-sheet-tab"
@@ -173,7 +215,13 @@ export const Folder = () => {
               <ul className="g-sheet-body" aria-hidden={!isFront}>
                 {sheet.papers.slice(0, 6).map((p) => (
                   <li key={p.name + p.src} className="g-paper">
-                    <img src={p.src} alt={p.name} width={400} height={500} loading="lazy" />
+                    <img
+                      src={p.src}
+                      alt={p.name}
+                      width={400}
+                      height={500}
+                      loading="lazy"
+                    />
                     <span>{p.name}</span>
                   </li>
                 ))}
@@ -209,20 +257,40 @@ export const Cases = () => {
           <span className="g-was">3 days</span>
           <span className="g-big-num g-orange">1–2 h</span>
           <h3>Content CMS · Joivy</h3>
-          <p>Publishing across 21 properties went from about three days to one or two hours.</p>
-          <button type="button" className="g-btn g-btn--outline g-btn--sm" onClick={() => show("Content CMS")}>
+          <p>
+            Publishing across 21 properties went from about three days to one or
+            two hours.
+          </p>
+          <button
+            type="button"
+            className="g-btn g-btn--outline g-btn--sm"
+            onClick={() => show("Content CMS")}
+          >
             How it works?
           </button>
         </article>
 
         <article className="g-bcard g-bcard--blue g-reveal">
           <div className="g-bcard-media">
-            <img src="/img/shot-scafati.jpg" alt="" width={1280} height={800} loading="lazy" />
+            <img
+              src="/img/shot-scafati.jpg"
+              alt=""
+              width={1280}
+              height={800}
+              loading="lazy"
+            />
           </div>
           <div className="g-bcard-body">
             <h3>Alessandro Scafati</h3>
-            <p>SEO and GEO for an actor's site: +40% monthly visits, −60% bounce rate, #1 for his name.</p>
-            <button type="button" className="g-btn g-btn--outline g-btn--sm" onClick={() => show("Alessandro Scafati")}>
+            <p>
+              SEO and GEO for an actor's site: +40% monthly visits, −60% bounce
+              rate, #1 for his name.
+            </p>
+            <button
+              type="button"
+              className="g-btn g-btn--outline g-btn--sm"
+              onClick={() => show("Alessandro Scafati")}
+            >
               Read more
             </button>
           </div>
@@ -230,20 +298,38 @@ export const Cases = () => {
 
         <article className="g-bcard g-bcard--tall g-reveal">
           <div className="g-bcard-media g-bcard-media--tall">
-            <img src="/img/shot-alessia.jpg" alt="" width={1280} height={800} loading="lazy" />
+            <img
+              src="/img/shot-alessia.jpg"
+              alt=""
+              width={1280}
+              height={800}
+              loading="lazy"
+            />
             <span className="g-handle g-handle--blue">@alessiasflat</span>
           </div>
           <div className="g-bcard-body">
             <h3>Alessia's Flat</h3>
-            <p>Booking site and brand refresh for a short-term rental: +10% direct bookings and more 4–5 star reviews.</p>
-            <button type="button" className="g-btn g-btn--outline g-btn--sm" onClick={() => show("Alessia's Flat")}>
+            <p>
+              Booking site and brand refresh for a short-term rental: +10%
+              direct bookings and more 4–5 star reviews.
+            </p>
+            <button
+              type="button"
+              className="g-btn g-btn--outline g-btn--sm"
+              onClick={() => show("Alessia's Flat")}
+            >
               Case study
             </button>
           </div>
         </article>
 
         <article className="g-bcard g-bcard--dark-wrap g-reveal">
-          <button type="button" className="g-bcard-corner" aria-label="Open case study" onClick={() => show("Internal AI assistant")}>
+          <button
+            type="button"
+            className="g-bcard-corner"
+            aria-label="Open case study"
+            onClick={() => show("Internal AI assistant")}
+          >
             ↗
           </button>
           <div className="g-phone">
@@ -258,8 +344,15 @@ export const Cases = () => {
         <article className="g-bcard g-bcard--lime g-reveal">
           <span className="g-big-num">50 km</span>
           <h3>Event outreach · Hotel Olimpia</h3>
-          <p>Finds the events near the hotel, finds the organisers and sends them an offer, on its own.</p>
-          <button type="button" className="g-btn g-btn--dark g-btn--sm" onClick={() => show("Event outreach automation")}>
+          <p>
+            Finds the events near the hotel, finds the organisers and sends them
+            an offer, on its own.
+          </p>
+          <button
+            type="button"
+            className="g-btn g-btn--dark g-btn--sm"
+            onClick={() => show("Event outreach automation")}
+          >
             How it works?
           </button>
         </article>
@@ -295,7 +388,12 @@ export const Numbers = () => (
         <li
           key={i}
           className={t.img ? "g-tile g-tile--img" : `g-tile g-tile--${t.c}`}
-          style={v({ left: `${t.x}%`, top: `${t.y}%`, "--r": `${t.r}deg`, "--d": `${(i % 7) * -0.9}s` })}
+          style={v({
+            left: `${t.x}%`,
+            top: `${t.y}%`,
+            "--r": `${t.r}deg`,
+            "--d": `${(i % 7) * -0.9}s`,
+          })}
         >
           {t.img ? (
             <img src={t.img} alt="" width={160} height={160} loading="lazy" />
@@ -317,7 +415,9 @@ export const Numbers = () => (
         <br />
         <span className="g-gray">measured.</span>
       </h2>
-      <p className="g-small g-reveal">Every project starts from a number to move, and ends by checking it.</p>
+      <p className="g-small g-reveal">
+        Every project starts from a number to move, and ends by checking it.
+      </p>
     </div>
   </section>
 );
@@ -337,62 +437,93 @@ export const Lab = () => {
     setProgress(max > 0 ? el.scrollLeft / max : 0);
   };
 
-  const move = (dir: number) => track_.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
+  const move = (dir: number) =>
+    track_.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
 
   return (
     <section id="lab" className="g-lab g-page">
-      <div className="g-wrap g-lab-head">
-        <div>
-          <p className="g-eyebrow g-reveal">Lab · experiments</p>
-          <h2 className="g-h1 g-reveal">
+      <div className="g-wrap g-lab-grid">
+        <div className="g-lab-copy">
+          <p className="g-eyebrow g-reveal">
+            Lab · <span className="g-eyebrow-accent">experiments</span>
+          </p>
+          <h2 className="g-h2">
             A playground
             <br />
-            <span className="g-gray">for motion, 3D & AI.</span>
+            for motion, 3D &amp; AI.
           </h2>
-        </div>
-        <div className="g-arrows">
-          <button type="button" onClick={() => move(-1)} aria-label="Previous">
-            ‹
-          </button>
-          <button type="button" onClick={() => move(1)} aria-label="Next">
-            ›
-          </button>
-        </div>
-      </div>
-      <ul ref={track_} className="g-carousel" onScroll={onScroll}>
-        {items.map((p) => (
-          <li key={p.name} className="g-slide">
+          <p className="g-small g-lab-text g-reveal">
+            Recreations of award-winning sites, scroll showcases and AI-built
+            experiments. What I learn here goes back into client work.
+          </p>
+          <div className="g-arrows">
             <button
               type="button"
-              onClick={() => {
-                if (p.storeUrl) window.open(p.storeUrl, "_blank", "noopener");
-                else {
-                  setOpen(p);
-                  track("project_details", { project: p.name });
-                }
-              }}
+              onClick={() => move(-1)}
+              aria-label="Previous"
             >
-              <span className={mobileProjects.includes(p) ? "g-slide-img g-slide-img--phone" : "g-slide-img"}>
-                <img src={p.image} alt="" width={640} height={480} loading="lazy" />
-              </span>
-              <span className="g-slide-name">{p.name}</span>
-              <span className="g-slide-desc">{p.description}</span>
+              ‹
             </button>
-          </li>
-        ))}
-      </ul>
-      <div className="g-wrap">
-        <div className="g-progress">
-          <i style={{ transform: `translateX(${progress * 300}%)` }} />
+            <button type="button" onClick={() => move(1)} aria-label="Next">
+              ›
+            </button>
+          </div>
+        </div>
+        <div className="g-lab-rail">
+          <a
+            className="g-lab-all g-reveal"
+            href="https://github.com/luigidiloreto"
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => track("lab_view_all")}
+          >
+            View all
+          </a>
+          <ul ref={track_} className="g-carousel" onScroll={onScroll}>
+            {items.map((p) => (
+              <li key={p.name} className="g-slide">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (p.storeUrl)
+                      window.open(p.storeUrl, "_blank", "noopener");
+                    else {
+                      setOpen(p);
+                      track("project_details", { project: p.name });
+                    }
+                  }}
+                >
+                  <span
+                    className={
+                      mobileProjects.includes(p)
+                        ? "g-slide-img g-slide-img--phone"
+                        : "g-slide-img"
+                    }
+                  >
+                    <img
+                      src={p.image}
+                      alt=""
+                      width={640}
+                      height={480}
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="g-slide-name">{p.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="g-progress">
+            <i style={{ transform: `translateX(${progress * 300}%)` }} />
+          </div>
         </div>
       </div>
-      <Dock />
       <CaseDialog project={open} onClose={() => setOpen(null)} />
     </section>
   );
 };
 
-/* ------------------------------------------------------------ dock */
+/* ------------------------------------------------------------ spotlight */
 
 const DOCK = [
   { src: "/img/stack/javascriptLogo.png", name: "JavaScript" },
@@ -410,7 +541,17 @@ const Dock = () => (
     <ul className="g-dock">
       {DOCK.map((d) => (
         <li key={d.name} className={d.main ? "is-main" : ""} title={d.name}>
-          {d.src ? <img src={d.src} alt={d.name} width={40} height={40} loading="lazy" /> : <span>{d.label}</span>}
+          {d.src ? (
+            <img
+              src={d.src}
+              alt={d.name}
+              width={40}
+              height={40}
+              loading="lazy"
+            />
+          ) : (
+            <span>{d.label}</span>
+          )}
         </li>
       ))}
     </ul>
@@ -420,10 +561,91 @@ const Dock = () => (
 /* ------------------------------------------------------------ engagement */
 
 const PLANS = [
-  { name: "Sprint", big: "2", unit: "weeks", note: "A scoped feature, an audit or a prototype", tone: "white", r: -4 },
-  { name: "Part-time", big: "2", unit: "days / week", note: "Ongoing product work, on-site or remote", tone: "orange", r: 0, badge: "Popular" },
-  { name: "Project", big: "1", unit: "clear scope", note: "Fixed goal, KPIs agreed upfront", tone: "white", r: 5 },
+  {
+    name: "Sprint",
+    big: "2",
+    unit: "weeks",
+    note: "A scoped feature, an audit or a prototype",
+    tone: "white",
+    r: -4,
+  },
+  {
+    name: "Part-time",
+    big: "2",
+    unit: "days / week",
+    note: "Ongoing product work, on-site or remote",
+    tone: "orange",
+    r: 0,
+    badge: "Popular",
+  },
+  {
+    name: "Project",
+    big: "1",
+    unit: "clear scope",
+    note: "Fixed goal, KPIs agreed upfront",
+    tone: "white",
+    r: 5,
+  },
 ];
+
+const SPOT_TILES = [
+  "/img/event2.jpg",
+  "/img/shot-rado.jpg",
+  "/img/event6.jpg",
+  "/img/shot-mustang.jpg",
+  "/img/event3.jpg",
+  "/img/shot-roma.jpg",
+  "/img/event5.jpg",
+  "/img/shot-daysof.jpg",
+  "/img/event1.jpg",
+  "/img/shot-viewsource.jpg",
+  "/img/shot-alessia.jpg",
+  "/img/event4.jpg",
+  "/img/sf_screen.jpg",
+  "/img/shot-scafati.jpg",
+];
+
+/**
+ * The stack dock, then a giant portrait that shrinks into the middle of a wall of work as you scroll.
+ * Desktop pins the stage (sticky) and scrubs it; elsewhere it is a plain grid.
+ */
+export const Spotlight = () => (
+  <section className="g-spot g-page g-steps" aria-labelledby="spot-title">
+    <div className="g-spot-stage">
+      <Dock />
+      <h2 id="spot-title" className="g-sr">
+        People and projects
+      </h2>
+      <ul className="g-spot-grid" aria-hidden="true">
+        {[...SPOT_TILES.slice(0, 7), null, ...SPOT_TILES.slice(7)].map(
+          (src, i) =>
+            src ? (
+              <li key={src} className="g-spot-tile">
+                <img src={src} alt="" width={400} height={400} loading="lazy" />
+              </li>
+            ) : (
+              <li key={`center-${i}`} className="g-spot-center" />
+            ),
+        )}
+      </ul>
+      <figure className="g-spot-hero">
+        <img
+          src="/img/luigi.jpg"
+          alt="Luigi Di Loreto"
+          width={734}
+          height={1100}
+          loading="lazy"
+        />
+        <span className="g-handle g-handle--red g-spot-tag">@luigi</span>
+        <span className="g-spot-like">♥ Hire</span>
+        <figcaption>
+          <strong>Luigi Di Loreto</strong>
+          <span>Software engineer · Milan</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+);
 
 export const Engagement = () => (
   <section id="engagement" className="g-plans-sec g-page g-wrap">
@@ -431,17 +653,26 @@ export const Engagement = () => (
       <span className="g-chip-icon g-reveal" aria-hidden="true">
         ◐
       </span>
-      <h2 className="g-h1 g-reveal">Engagement</h2>
+      <h2 className="g-h2">Engagement</h2>
       <p className="g-lede g-reveal">
-        Contract work with a clear scope and the KPIs we agree on. Pick the format that fits your team.
+        Contract work with a clear scope and the KPIs we agree on. Pick the
+        format that fits your team.
       </p>
-      <a className="g-btn g-btn--dark g-btn--sm g-reveal" href="#contact" onClick={() => track("services_cta_click")}>
+      <a
+        className="g-btn g-btn--dark g-btn--sm g-reveal"
+        href="#contact"
+        onClick={() => track("services_cta_click")}
+      >
         Let's talk
       </a>
     </div>
     <ul className="g-plans">
       {PLANS.map((p) => (
-        <li key={p.name} className={`g-plan g-plan--${p.tone} g-reveal`} style={v({ "--r": `${p.r}deg` })}>
+        <li
+          key={p.name}
+          className={`g-plan g-plan--${p.tone} g-reveal`}
+          style={v({ "--r": `${p.r}deg` })}
+        >
           <p className="g-plan-name">
             {p.name}
             {p.badge && <span>{p.badge}</span>}
@@ -467,7 +698,14 @@ const BAND = [
   "+10% direct bookings",
   "4,500+ tickets",
 ];
-const BAND_IMG = ["/img/event1.jpg", "/img/shot-rado.jpg", "/img/event5.jpg", "/img/shot-roma.jpg", "/img/event3.jpg", "/img/shot-mustang.jpg"];
+const BAND_IMG = [
+  "/img/event1.jpg",
+  "/img/shot-rado.jpg",
+  "/img/event5.jpg",
+  "/img/shot-roma.jpg",
+  "/img/event3.jpg",
+  "/img/shot-mustang.jpg",
+];
 
 const Marquee = () => {
   const row = BAND.map((t, i) => (
@@ -485,9 +723,11 @@ const Marquee = () => {
           {row}
         </div>
         <ul className="g-band-icons" aria-hidden="true">
-          {["⚛", "✦", "◎", "▲", "☾", "⌘", "✳"].map((c) => (
-            <li key={c}>{c}</li>
-          ))}
+          {["⚛", "✦", "◎", "▲", "☾", "⌘", "✳", "◐", "✎", "♥", "⚑"].map(
+            (c) => (
+              <li key={c}>{c}</li>
+            ),
+          )}
         </ul>
       </div>
     </div>
@@ -499,7 +739,13 @@ const Marquee = () => {
 const Duo = () => (
   <div className="g-duo g-wrap">
     <article className="g-duo-card g-duo-card--pink g-reveal">
-      <img src="/img/event4.jpg" alt="" width={800} height={1000} loading="lazy" />
+      <img
+        src="/img/event4.jpg"
+        alt=""
+        width={800}
+        height={1000}
+        loading="lazy"
+      />
       <div className="g-duo-text">
         <span aria-hidden="true">⊘</span>
         <h3>
@@ -507,7 +753,10 @@ const Duo = () => (
           <br />
           new people
         </h3>
-        <p>Nights of Milan, the community I co-founded: 40 events in 32 venues and 4,500+ tickets sold.</p>
+        <p>
+          Nights of Milan, the community I co-founded: 40 events in 32 venues
+          and 4,500+ tickets sold.
+        </p>
         <a
           className="g-btn g-btn--white g-btn--xs"
           href="https://www.instagram.com/luigidiloreto/"
@@ -519,7 +768,13 @@ const Duo = () => (
       </div>
     </article>
     <article className="g-duo-card g-duo-card--white g-reveal">
-      <img src="/img/shot-rado.jpg" alt="" width={800} height={1000} loading="lazy" />
+      <img
+        src="/img/shot-rado.jpg"
+        alt=""
+        width={800}
+        height={1000}
+        loading="lazy"
+      />
       <div className="g-duo-text">
         <span aria-hidden="true">◆</span>
         <h3>
@@ -527,7 +782,10 @@ const Duo = () => (
           <br />
           of experiments
         </h3>
-        <p>Awwwards recreations, scroll stories and AI-built showcases from the lab.</p>
+        <p>
+          Awwwards recreations, scroll stories and AI-built showcases from the
+          lab.
+        </p>
         <a className="g-btn g-btn--dark g-btn--xs" href="#lab">
           Open the lab
         </a>

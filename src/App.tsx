@@ -1,7 +1,15 @@
 import { useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { About, DeckZone, Logos, Nav, Statement } from "./gallery/Top";
-import { Cases, Engagement, Finale, Folder, Lab, Numbers } from "./gallery/Middle";
+import {
+  Cases,
+  Engagement,
+  Finale,
+  Folder,
+  Lab,
+  Numbers,
+  Spotlight,
+} from "./gallery/Middle";
 import { Contact, Footer } from "./gallery/Bottom";
 import { initMotion } from "./gallery/motion";
 
@@ -11,14 +19,16 @@ const App = () => {
     <>
       <Nav />
       <main>
-        <DeckZone />
+        <DeckZone>
+          <Folder />
+        </DeckZone>
         <About />
         <Logos />
         <Statement />
-        <Folder />
         <Cases />
         <Numbers />
         <Lab />
+        <Spotlight />
         <Engagement />
         <Finale />
         <Contact />

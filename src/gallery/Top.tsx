@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { track } from "@vercel/analytics";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -40,7 +40,12 @@ export const Nav = () => (
       <a href="#about" className="g-icon-btn" aria-label="About me">
         <img src="/img/luigi.jpg" alt="" width={32} height={32} />
       </a>
-      <a href="#contact" className="g-icon-btn g-icon-btn--dark" aria-label="Contact" onClick={() => track("nav_hire_click")}>
+      <a
+        href="#contact"
+        className="g-icon-btn g-icon-btn--dark"
+        aria-label="Contact"
+        onClick={() => track("nav_hire_click")}
+      >
         ✦
       </a>
     </div>
@@ -48,13 +53,14 @@ export const Nav = () => (
 );
 
 /** One deck of cards shared by the hero (fan) and the intro (staircase). */
+/** The hero deck. The first six are the client work: they end up filed in the folder further down. */
 export const DECK = [
   { src: "/img/shot-scafati.jpg", tag: "@scafati", tone: "red" },
-  { src: "/img/event2.jpg" },
-  { src: "/img/shot-rado.jpg" },
+  { src: "/img/domapp.jpg" },
+  { src: "/img/event4.jpg" },
   { src: "/img/shot-alessia.jpg", tag: "@alessiasflat", tone: "blue" },
-  { src: "/img/event5.jpg" },
-  { src: "/img/shot-mustang.jpg" },
+  { src: "/img/sf_screen.jpg" },
+  { src: "/img/event1.jpg" },
   { src: "/img/shot-viewsource.jpg", tag: "@viewsource", tone: "dark" },
 ];
 
@@ -68,16 +74,27 @@ const Hero = () => (
     {/* the cards are drawn by the shared deck; this box only marks where the fan sits */}
     <div className="g-fan" aria-hidden="true">
       <span className="g-handle g-handle--blue g-fan-tag-a">@alessiasflat</span>
-      <span className="g-handle g-handle--green g-fan-tag-b">@nightsofmilan</span>
+      <span className="g-handle g-handle--green g-fan-tag-b">
+        @nightsofmilan
+      </span>
     </div>
     <p className="g-hero-sub">
-      Software engineer in Milan. React, Next.js and AI, from business requirements to production.
+      Software engineer in Milan. React, Next.js and AI, from business
+      requirements to production.
     </p>
     <div className="g-actions g-hero-actions">
-      <a className="g-btn g-btn--dark" href="#contact" onClick={() => track("hero_contact_click")}>
+      <a
+        className="g-btn g-btn--dark"
+        href="#contact"
+        onClick={() => track("hero_contact_click")}
+      >
         Work with me
       </a>
-      <a className="g-btn g-btn--light" href="#work" onClick={() => track("hero_work_click")}>
+      <a
+        className="g-btn g-btn--light"
+        href="#work"
+        onClick={() => track("hero_work_click")}
+      >
         See the work
       </a>
     </div>
@@ -96,8 +113,9 @@ const Intro = () => (
         <span className="g-gray">that move numbers.</span>
       </h2>
       <p className="g-lede g-reveal">
-        I sit with stakeholders and clients, turn goals into requirements and KPIs, then build full-stack and measure
-        what changed. Available from 2 days a week, in Milan or remote.
+        I sit with stakeholders and clients, turn goals into requirements and
+        KPIs, then build full-stack and measure what changed. Available from 2
+        days a week, in Milan or remote.
       </p>
       <div className="g-actions g-actions--left g-reveal">
         <a className="g-btn g-btn--dark" href="#engagement">
@@ -112,8 +130,19 @@ const Intro = () => (
     <div className="g-stairs" aria-hidden="true">
       {DECK.map((d, i) => (
         <div key={d.src} className="g-stair-slot" style={v({ "--i": i })}>
-          {d.tag && <span className={`g-handle g-handle--${d.tone} g-stair-tag`}>{d.tag}</span>}
-          <img className="g-stair-fallback" src={d.src} alt="" width={640} height={800} loading="lazy" />
+          {d.tag && (
+            <span className={`g-handle g-handle--${d.tone} g-stair-tag`}>
+              {d.tag}
+            </span>
+          )}
+          <img
+            className="g-stair-fallback"
+            src={d.src}
+            alt=""
+            width={640}
+            height={800}
+            loading="lazy"
+          />
         </div>
       ))}
     </div>
@@ -121,10 +150,11 @@ const Intro = () => (
 );
 
 /** Hero + intro share one positioning context so the same cards can travel between them. */
-export const DeckZone = () => (
+export const DeckZone = ({ children }: { children?: ReactNode }) => (
   <div className="g-deck-zone">
     <Hero />
     <Intro />
+    {children}
     <div className="g-deck" aria-hidden="true">
       {DECK.map((d, i) => (
         <figure key={d.src} className="g-deck-card" style={{ zIndex: 10 + i }}>
@@ -151,11 +181,18 @@ export const About = () => (
         <i />
         <i />
       </div>
-      <img src="/img/luigi.jpg" alt="Portrait of Luigi Di Loreto" width={734} height={1100} loading="lazy" />
+      <img
+        src="/img/luigi.jpg"
+        alt="Portrait of Luigi Di Loreto"
+        width={734}
+        height={1100}
+        loading="lazy"
+      />
       <div className="g-about-text">
         <p>
-          I grew up in my family's hotel and restaurant in Abruzzo, then moved into tech. Today I'm a Forward Deployed
-          Engineer: requirements with stakeholders and clients, success KPIs and full-stack development.
+          I grew up in my family's hotel and restaurant in Abruzzo, then moved
+          into tech. Today I'm a Forward Deployed Engineer: requirements with
+          stakeholders and clients, success KPIs and full-stack development.
         </p>
         <div className="g-actions g-actions--left">
           <a
@@ -181,7 +218,15 @@ export const About = () => (
   </section>
 );
 
-const BRANDS = ["Joivy", "H14", "Piksel", "Hotel Olimpia", "Nights of Milan", "Alessia's Flat", "Days of Milan"];
+const BRANDS = [
+  "Joivy",
+  "H14",
+  "Piksel",
+  "Hotel Olimpia",
+  "Nights of Milan",
+  "Alessia's Flat",
+  "Days of Milan",
+];
 
 /** A short strip under About: it peeks in with a small scroll instead of taking a whole page. */
 export const Logos = () => (
@@ -189,7 +234,9 @@ export const Logos = () => (
     <h2 className="g-h3 g-reveal">
       Worked with <span className="g-gray">the best.</span>
     </h2>
-    <p className="g-small g-reveal">Companies, clients and communities I've built for.</p>
+    <p className="g-small g-reveal">
+      Companies, clients and communities I've built for.
+    </p>
     <div className="g-logo-marquee">
       <ul className="g-logo-row">
         {[...BRANDS, ...BRANDS].map((b, i) => (
@@ -209,7 +256,9 @@ export const Statement = () => (
       <span className="g-thumb">
         <img src="/img/shot-alessia.jpg" alt="" width={80} height={56} />
       </span>{" "}
-      that needs to ship fast <span className="g-handle g-handle--blue g-inline">@founder</span> or a team{" "}
+      that needs to ship fast{" "}
+      <span className="g-handle g-handle--blue g-inline">@founder</span> or a
+      team{" "}
       <span className="g-gray">
         that needs an engineer who owns the product,{" "}
         <span className="g-thumb g-thumb--tilt">

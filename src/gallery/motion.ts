@@ -4,8 +4,10 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
-  Array.from(root.querySelectorAll<T>(sel));
+const $ = <T extends Element = HTMLElement>(
+  sel: string,
+  root: ParentNode = document,
+) => Array.from(root.querySelectorAll<T>(sel));
 
 /** Wraps every word of an element in <span class="w">, keeping nested spans (gray/accent words) intact. */
 const splitWords = (el: HTMLElement) => {
@@ -18,7 +20,8 @@ const splitWords = (el: HTMLElement) => {
         const frag = document.createDocumentFragment();
         parts.forEach((part) => {
           if (!part) return;
-          if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
+          if (/^\s+$/.test(part))
+            frag.appendChild(document.createTextNode(part));
           else {
             const span = document.createElement("span");
             span.className = "w";
@@ -27,7 +30,10 @@ const splitWords = (el: HTMLElement) => {
           }
         });
         child.replaceWith(frag);
-      } else if (child instanceof HTMLElement && !child.matches("img, .g-thumb, .g-handle, .g-emoji")) {
+      } else if (
+        child instanceof HTMLElement &&
+        !child.matches("img, .g-thumb, .g-handle, .g-emoji")
+      ) {
         walk(child);
       }
     });
@@ -36,7 +42,8 @@ const splitWords = (el: HTMLElement) => {
   return $(".w", el);
 };
 
-export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const deckMotion = () => {
   const zone = document.querySelector<HTMLElement>(".g-deck-zone");
@@ -58,27 +65,49 @@ const deckMotion = () => {
   const fan = (i: number) => {
     const f = rel(fanBox);
     const k = i - (n - 1) / 2;
-    return { x: f.x + f.w / 2 - W() / 2 + k * 92 * spread(), y: f.y + 16 + Math.abs(k) * 10, rotation: k * 5, scale: 1 };
+    return {
+      x: f.x + f.w / 2 - W() / 2 + k * 92 * spread(),
+      y: f.y + 16 + Math.abs(k) * 10,
+      rotation: k * 5,
+      scale: 1,
+    };
   };
   const folded = (i: number) => {
     const f = rel(fanBox);
-    return { x: f.x + f.w / 2 - W() / 2 + (i - n / 2) * 4, y: f.y + f.h + 120, rotation: (i - n / 2) * 2.5, scale: 0.82 };
+    return {
+      x: f.x + f.w / 2 - W() / 2 + (i - n / 2) * 4,
+      y: f.y + f.h + 120,
+      rotation: (i - n / 2) * 2.5,
+      scale: 0.82,
+    };
   };
   // the pile the deck folds into on its way down: centred on the staircase, so while the page glides
   // the cards travel with it instead of leaving the screen
   const stairsBox = document.querySelector<HTMLElement>(".g-stairs");
   const pile = (i: number) => {
     const b = stairsBox ? rel(stairsBox) : rel(fanBox);
-    return { x: b.x + b.w / 2 - W() / 2 + (i - n / 2) * 5, y: b.y + b.h / 2 - H() / 2 - 30, rotation: (i - n / 2) * 2.5, scale: 0.86 };
+    return {
+      x: b.x + b.w / 2 - W() / 2 + (i - n / 2) * 5,
+      y: b.y + b.h / 2 - H() / 2 - 30,
+      rotation: (i - n / 2) * 2.5,
+      scale: 0.86,
+    };
   };
   const stair = (i: number) => {
     const s = rel(slots[i]);
-    return { x: s.x + s.w / 2 - W() / 2, y: s.y + s.h / 2 - H() / 2, rotation: 0, scale: s.w / W() };
+    return {
+      x: s.x + s.w / 2 - W() / 2,
+      y: s.y + s.h / 2 - H() / 2,
+      rotation: 0,
+      scale: s.w / W(),
+    };
   };
 
   const tags = $(".g-fan .g-handle");
   const stairTags = $(".g-stair-tag");
-  const heroWords = splitWords(document.querySelector(".g-hero .g-display") as HTMLElement);
+  const heroWords = splitWords(
+    document.querySelector(".g-hero .g-display") as HTMLElement,
+  );
 
   // start: everything below the fan, hidden
   gsap.set(cards, {
@@ -93,12 +122,64 @@ const deckMotion = () => {
 
   const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
   intro
-    .from(heroWords, { opacity: 0.08, filter: "blur(12px)", yPercent: 40, duration: 1.1, stagger: 0.08 })
-    .to(cards[n - 1], { x: fan(n - 1).x * 0 + folded(n - 1).x, y: fan(0).y, scale: 1, opacity: 1, rotation: 6, duration: 1 }, 0.35)
-    .to(cards, { y: (i) => fan(i).y, x: (i) => folded(i).x, scale: 1, opacity: 1, rotation: 0, duration: 0.6, stagger: { each: 0.03, from: "end" } }, 0.9)
-    .to(cards, { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, duration: 1.4 }, 1.35)
-    .to(tags, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(2.4)", stagger: 0.15 }, 1.9)
-    .from(".g-hero-sub, .g-hero-actions", { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.8);
+    .from(heroWords, {
+      opacity: 0.08,
+      filter: "blur(12px)",
+      yPercent: 40,
+      duration: 1.1,
+      stagger: 0.08,
+    })
+    .to(
+      cards[n - 1],
+      {
+        x: fan(n - 1).x * 0 + folded(n - 1).x,
+        y: fan(0).y,
+        scale: 1,
+        opacity: 1,
+        rotation: 6,
+        duration: 1,
+      },
+      0.35,
+    )
+    .to(
+      cards,
+      {
+        y: (i) => fan(i).y,
+        x: (i) => folded(i).x,
+        scale: 1,
+        opacity: 1,
+        rotation: 0,
+        duration: 0.6,
+        stagger: { each: 0.03, from: "end" },
+      },
+      0.9,
+    )
+    .to(
+      cards,
+      {
+        x: (i) => fan(i).x,
+        y: (i) => fan(i).y,
+        rotation: (i) => fan(i).rotation,
+        duration: 1.4,
+      },
+      1.35,
+    )
+    .to(
+      tags,
+      {
+        scale: 1,
+        opacity: 1,
+        duration: 0.8,
+        ease: "back.out(2.4)",
+        stagger: 0.15,
+      },
+      1.9,
+    )
+    .from(
+      ".g-hero-sub, .g-hero-actions",
+      { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 },
+      1.8,
+    );
 
   let refreshTravel = () => {};
   intro.add(() => {
@@ -108,7 +189,12 @@ const deckMotion = () => {
     travel
       .fromTo(
         cards,
-        { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, scale: 1 },
+        {
+          x: (i) => fan(i).x,
+          y: (i) => fan(i).y,
+          rotation: (i) => fan(i).rotation,
+          scale: 1,
+        },
         {
           x: (i) => pile(i).x,
           y: (i) => pile(i).y,
@@ -120,7 +206,11 @@ const deckMotion = () => {
         },
       )
       .to(tags, { scale: 0.5, opacity: 0, duration: 0.15 }, 0)
-      .to(".g-hero .g-display", { y: -60, opacity: 0.25, duration: 0.35, ease: "none" }, 0)
+      .to(
+        ".g-hero .g-display",
+        { y: -60, opacity: 0.25, duration: 0.35, ease: "none" },
+        0,
+      )
       .to(
         cards,
         {
@@ -135,19 +225,123 @@ const deckMotion = () => {
         0.3,
       )
       .to(cards, { rotation: 0, duration: 0.07 }, ">")
-      .to(stairTags, { scale: 1, opacity: 1, duration: 0.08, ease: "back.out(2.4)", stagger: 0.02 }, ">-0.04");
+      .to(
+        stairTags,
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.08,
+          ease: "back.out(2.4)",
+          stagger: 0.02,
+        },
+        ">-0.04",
+      );
     travel.duration(1.7);
     const st = ScrollTrigger.create({
       trigger: ".g-intro",
       start: "top 70%",
       onEnter: () => travel.timeScale(1).play(),
       onLeaveBack: () => travel.timeScale(1.6).reverse(),
+      // (the folder leg sits on top of this one and is undone by its own trigger first)
     });
     if (st.progress > 0 || window.scrollY > st.start) travel.progress(1);
+    /* second leg: the first six cards file themselves into the folder, which then closes around them */
+    const papers = $(".g-sheet--client .g-paper");
+    const sheets = $(".g-sheet");
+    const toFolder = gsap.timeline({ paused: true });
+    if (papers.length >= 6) {
+      const paper = (i: number) => {
+        const r = rel(papers[i]);
+        return {
+          x: r.x + r.w / 2 - W() / 2,
+          y: r.y + r.h / 2 - H() / 2,
+          scale: r.w / W(),
+        };
+      };
+      gsap.set(papers, { opacity: 0 });
+      gsap.set(sheets, {
+        opacity: 0,
+        clipPath: "inset(-80px 0% 100% 0% round 24px)",
+      });
+      toFolder
+        .to(
+          stairTags,
+          { scale: 0.4, opacity: 0, duration: 0.2, ease: "power2.in" },
+          0,
+        )
+        .to(
+          cards.slice(0, 6),
+          {
+            x: (i) => paper(i).x,
+            y: (i) => paper(i).y,
+            scale: (i) => paper(i).scale,
+            rotation: 0,
+            borderRadius: 14 / paper(0).scale,
+            duration: 1.05,
+            ease: "power3.out",
+            stagger: 0.04,
+          },
+          0,
+        )
+        .to(
+          cards.slice(6),
+          {
+            y: "+=160",
+            scale: 0.6,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.in",
+          },
+          0,
+        )
+        .to(
+          sheets,
+          {
+            opacity: 1,
+            clipPath: "inset(-80px 0% 0% 0% round 24px)",
+            duration: 0.7,
+            ease: "power3.out",
+            stagger: 0.08,
+          },
+          0.85,
+        )
+        .set(papers, { opacity: 1 }, 1.45)
+        .set(cards, { opacity: 0 }, 1.45);
+
+      const playFolder = () => {
+        if (travel.progress() < 1)
+          travel
+            .timeScale(2.5)
+            .play()
+            .then(() => toFolder.timeScale(1).play());
+        else toFolder.timeScale(1).play();
+      };
+      const fst = ScrollTrigger.create({
+        trigger: ".g-folder-sec",
+        start: "top 98%",
+        onEnter: playFolder,
+        onLeaveBack: () => {
+          // put the client sheet back in front so the cards leave from where they landed
+          const clientTab = document.querySelector<HTMLElement>(
+            ".g-sheet--client.is-back .g-sheet-tab",
+          );
+          clientTab?.click();
+          toFolder.timeScale(1.5).reverse();
+        },
+      });
+      if (fst.progress > 0 || window.scrollY > fst.start) {
+        travel.progress(1);
+        toFolder.progress(1);
+      }
+    }
+
     refreshTravel = () => {
       const p = travel.progress();
       travel.invalidate();
       travel.progress(p);
+      const q = toFolder.progress();
+      toFolder.invalidate();
+      toFolder.progress(q);
     };
   });
 
@@ -168,8 +362,113 @@ const deckStatic = () => {
  * One gesture = one page on desktop, like the reference. Pages taller than the screen
  * (the case grid) scroll freely until their edge, then the next gesture moves on.
  */
+
+/** Dock, then a giant portrait that shrinks into the centre of a wall of work (desktop, scrubbed on a sticky stage). */
+const spotlightMotion = () => {
+  const sec = document.querySelector<HTMLElement>(".g-spot");
+  const stage = document.querySelector<HTMLElement>(".g-spot-stage");
+  const hero = document.querySelector<HTMLElement>(".g-spot-hero");
+  const center = document.querySelector<HTMLElement>(".g-spot-center");
+  if (!sec || !stage || !hero || !center) return;
+  if (window.innerWidth <= 900 || window.innerHeight <= 620) return;
+
+  const tiles = $(".g-spot-tile");
+  const dock = sec.querySelector(".g-dock-sec");
+  const extras = $(".g-spot-tag, .g-spot-like, .g-spot-hero figcaption");
+  const box = () => {
+    const s = stage.getBoundingClientRect();
+    const c = center.getBoundingClientRect();
+    return {
+      sw: s.width,
+      sh: s.height,
+      cx: c.left - s.left,
+      cy: c.top - s.top,
+      cw: c.width,
+      ch: c.height,
+    };
+  };
+  // start: a wide card under the dock, running off the bottom of the screen
+  const start = () => {
+    const b = box();
+    const w = Math.min(b.sw - 64, 1280);
+    return {
+      left: (b.sw - w) / 2,
+      top: b.sh * 0.6,
+      width: w,
+      height: b.sh * 0.75,
+    };
+  };
+  // end: the centre cell, a little larger than its neighbours
+  const end = () => {
+    const b = box();
+    const k = 1.32;
+    const w = b.cw * k;
+    const h = b.ch * k * 1.18;
+    return {
+      left: b.cx + b.cw / 2 - w / 2,
+      top: b.cy + b.ch / 2 - h / 2,
+      width: w,
+      height: h,
+    };
+  };
+
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: sec,
+      start: landed,
+      end: "bottom bottom",
+      scrub: 0.8,
+      invalidateOnRefresh: true,
+    },
+  });
+  tl.fromTo(
+    hero,
+    {
+      left: () => start().left,
+      top: () => start().top,
+      width: () => start().width,
+      height: () => start().height,
+      borderRadius: 32,
+    },
+    {
+      left: () => end().left,
+      top: () => end().top,
+      width: () => end().width,
+      height: () => end().height,
+      borderRadius: 22,
+      duration: 1,
+      ease: "power2.inOut",
+    },
+    0,
+  )
+    .to(dock, { y: -140, opacity: 0, duration: 0.45, ease: "power1.in" }, 0.05)
+    .fromTo(
+      tiles,
+      { scale: 0.55, opacity: 0, y: 60 },
+      {
+        scale: 1,
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        ease: "power2.out",
+        stagger: { each: 0.025, from: "center" },
+      },
+      0.35,
+    )
+    .fromTo(
+      extras,
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.15, stagger: 0.04 },
+      0.92,
+    );
+  // (tiles and labels also start hidden in CSS, so a ScrollTrigger refresh that reverts the timeline
+  // can never flash them in before their turn)
+};
+
 /** ScrollTrigger end for "this page has landed under the nav": scrubbed entrances finish exactly at rest. */
-const landed = () => `top ${(document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0}px`;
+const landed = () =>
+  `top ${(document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0}px`;
 
 const pageSnap = () => {
   const root = document.documentElement;
@@ -185,24 +484,49 @@ const pageSnap = () => {
    * - a new swipe during a glide chains to the following page right away;
    * - pages taller than the screen scroll freely and hand over to the next page at their edge.
    */
-  const navH = () => (document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0;
+  const navH = () =>
+    (document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0;
   type Stop = { top: number; end: number; tall: boolean };
   const stops = (): Stop[] => {
     const max = root.scrollHeight - window.innerHeight;
-    const list = $(".g-page").map((el) => {
+    const list: Stop[] = [];
+    $(".g-page").forEach((el) => {
       const r = el.getBoundingClientRect();
-      const top = Math.min(max, Math.max(0, Math.round(r.top + window.scrollY - navH())));
-      const end = Math.min(max, Math.max(top, Math.round(r.bottom + window.scrollY - window.innerHeight)));
-      return { top, end, tall: end - top > 80 };
+      const top = Math.min(
+        max,
+        Math.max(0, Math.round(r.top + window.scrollY - navH())),
+      );
+      const end = Math.min(
+        max,
+        Math.max(
+          top,
+          Math.round(r.bottom + window.scrollY - window.innerHeight),
+        ),
+      );
+      if (el.classList.contains("g-steps") && end - top > 80) {
+        // a scrubbed scene: one swipe plays it, the next one leaves
+        list.push(
+          { top, end: top, tall: false },
+          { top: end, end, tall: false },
+        );
+      } else list.push({ top, end, tall: end - top > 80 });
     });
     // short strips (.g-peek) get their own stop: the page lifts just enough to show them
     $(".g-peek").forEach((el) => {
-      const y = Math.min(max, Math.round(el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight));
+      const y = Math.min(
+        max,
+        Math.round(
+          el.getBoundingClientRect().bottom +
+            window.scrollY -
+            window.innerHeight,
+        ),
+      );
       list.push({ top: y, end: y, tall: false });
     });
     list.sort((a, b) => a.top - b.top);
     const last = list[list.length - 1];
-    if (!last || last.end < max - 2) list.push({ top: max, end: max, tall: false });
+    if (!last || last.end < max - 2)
+      list.push({ top: max, end: max, tall: false });
     return list;
   };
   const indexAt = (list: Stop[], y: number) => {
@@ -254,7 +578,11 @@ const pageSnap = () => {
   const onWheel = (e: WheelEvent) => {
     if (!enabled() || document.querySelector("dialog[open]")) return;
     const t = e.target as HTMLElement;
-    if (t.closest(".g-chat-log, .g-carousel") || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (
+      t.closest(".g-chat-log, .g-carousel") ||
+      Math.abs(e.deltaX) > Math.abs(e.deltaY)
+    )
+      return;
     e.preventDefault();
 
     const now = performance.now();
@@ -287,7 +615,11 @@ const pageSnap = () => {
       freeY = Math.min(Math.max(from + e.deltaY, s.top), s.end);
       target = freeY;
       free?.kill();
-      free = gsap.to(window, { scrollTo: { y: freeY, autoKill: false }, duration: 0.5, ease: "power3.out" });
+      free = gsap.to(window, {
+        scrollTo: { y: freeY, autoKill: false },
+        duration: 0.5,
+        ease: "power3.out",
+      });
       if (freeY === s.end || freeY === s.top) consumed = true; // the edge needs a fresh swipe
       return;
     }
@@ -297,9 +629,14 @@ const pageSnap = () => {
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (!enabled() || (e.target as HTMLElement).closest("input, textarea, dialog")) return;
+    if (
+      !enabled() ||
+      (e.target as HTMLElement).closest("input, textarea, dialog")
+    )
+      return;
     const down = ["PageDown", "ArrowDown", " "].includes(e.key) && !e.shiftKey;
-    const up = ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
+    const up =
+      ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
     if (!down && !up) return;
     const next = nextFrom(gliding() ? target : window.scrollY, down ? 1 : -1);
     if (next === null) return; // native keyboard scrolling inside a tall page
@@ -354,14 +691,24 @@ export const initMotion = () => {
         scale: 1,
         borderRadius: 28,
         ease: "none",
-        scrollTrigger: { trigger: ".g-about", start: "top 95%", end: landed, scrub: 0.6 },
+        scrollTrigger: {
+          trigger: ".g-about",
+          start: "top 95%",
+          end: landed,
+          scrub: 0.6,
+        },
       },
     );
     gsap.from(".g-about-card img", {
       xPercent: 18,
       opacity: 0,
       ease: "none",
-      scrollTrigger: { trigger: ".g-about", start: "top 75%", end: landed, scrub: 0.6 },
+      scrollTrigger: {
+        trigger: ".g-about",
+        start: "top 75%",
+        end: landed,
+        scrub: 0.6,
+      },
     });
     gsap.from(".g-about-tag", {
       scale: 0,
@@ -375,6 +722,8 @@ export const initMotion = () => {
     const stmt = document.querySelector<HTMLElement>(".g-statement-text");
     if (stmt) {
       const words = splitWords(stmt);
+      // set first, so a refresh that reverts the scrub falls back to light words, never dark ones
+      gsap.set(words, { opacity: 0.14 });
       gsap.fromTo(
         words,
         { opacity: 0.14 },
@@ -382,17 +731,25 @@ export const initMotion = () => {
           opacity: 1,
           ease: "none",
           stagger: 0.1,
-          scrollTrigger: { trigger: ".g-statement", start: "top 85%", end: landed, scrub: 0.6 },
+          scrollTrigger: {
+            trigger: ".g-statement",
+            start: "top 85%",
+            end: landed,
+            scrub: 0.6,
+          },
         },
       );
-      gsap.from(".g-statement .g-thumb, .g-statement .g-handle, .g-statement .g-emoji", {
-        scale: 0,
-        rotation: -25,
-        duration: 0.8,
-        ease: "back.out(2.2)",
-        stagger: 0.18,
-        scrollTrigger: { trigger: stmt, start: "top 65%" },
-      });
+      gsap.from(
+        ".g-statement .g-thumb, .g-statement .g-handle, .g-statement .g-emoji",
+        {
+          scale: 0,
+          rotation: -25,
+          duration: 0.8,
+          ease: "back.out(2.2)",
+          stagger: 0.18,
+          scrollTrigger: { trigger: stmt, start: "top 65%" },
+        },
+      );
       gsap.from(".g-mini-icons li", {
         y: 30,
         opacity: 0,
@@ -403,7 +760,7 @@ export const initMotion = () => {
       });
     }
 
-    /* ---------------------------------------------------------- folder: lies flat, stands up, papers file in */
+    /* ---------------------------------------------------------- folder: tool icons fly in (the papers arrive with the deck) */
     gsap.from(".g-orbit li", {
       x: () => gsap.utils.random(-260, 260),
       y: () => gsap.utils.random(-220, 120),
@@ -415,25 +772,6 @@ export const initMotion = () => {
       stagger: 0.07,
       scrollTrigger: { trigger: ".g-folder-sec", start: "top 70%" },
     });
-    const folderTl = gsap.timeline({
-      scrollTrigger: { trigger: ".g-folder-sec", start: "top 90%", end: landed, scrub: 0.6 },
-    });
-    folderTl
-      .fromTo(".g-folder", { rotationX: 38, y: 140, scale: 0.9 }, { rotationX: 0, y: 0, scale: 1, ease: "power2.out", duration: 1 }, 0)
-      .fromTo(".g-sheet.is-back", { y: 80 }, { y: 0, ease: "power2.out", duration: 0.8 }, 0.15)
-      .fromTo(
-        ".g-sheet.is-front .g-paper",
-        {
-          x: (i) => (1 - (i % 3)) * 120,
-          y: (i) => 260 - Math.floor(i / 3) * 80,
-          rotation: () => gsap.utils.random(-14, 14),
-          scale: 0.7,
-          opacity: 0,
-        },
-        { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: "power3.out", duration: 0.7, stagger: 0.07 },
-        0.35,
-      );
-
     /* ---------------------------------------------------------- bento: staggered rise + column parallax */
     $(".g-bcard").forEach((card, i) => {
       gsap.from(card, {
@@ -446,17 +784,27 @@ export const initMotion = () => {
         scrollTrigger: { trigger: card, start: "top 92%" },
       });
     });
-    gsap.to(".g-bcard--tall .g-bcard-media img, .g-bcard--blue .g-bcard-media img", {
-      yPercent: -8,
-      ease: "none",
-      scrollTrigger: { trigger: ".g-bento", start: "top bottom", end: "bottom top", scrub: true },
-    });
+    gsap.to(
+      ".g-bcard--tall .g-bcard-media img, .g-bcard--blue .g-bcard-media img",
+      {
+        yPercent: -8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".g-bento",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      },
+    );
 
     /* ---------------------------------------------------------- numbers: tiles fly in from the edges, then drift */
     const tiles = $(".g-tile");
     if (tiles.length && window.innerWidth > 700) {
-      const tilt = (el: HTMLElement) => parseFloat(el.style.getPropertyValue("--r")) || 0;
-      const side = (el: HTMLElement) => (parseFloat(el.style.left) < 50 ? -1 : 1);
+      const tilt = (el: HTMLElement) =>
+        parseFloat(el.style.getPropertyValue("--r")) || 0;
+      const side = (el: HTMLElement) =>
+        parseFloat(el.style.left) < 50 ? -1 : 1;
       // values are fixed per tile (no randomness), so a refresh never moves them
       gsap.fromTo(
         tiles,
@@ -476,7 +824,11 @@ export const initMotion = () => {
           duration: 1.3,
           ease: "expo.out",
           stagger: { each: 0.04, from: "center" },
-          scrollTrigger: { trigger: ".g-numbers", start: "top 60%", toggleActions: "play none none none" },
+          scrollTrigger: {
+            trigger: ".g-numbers",
+            start: "top 60%",
+            toggleActions: "play none none none",
+          },
         },
       );
       tiles.forEach((el) => {
@@ -486,7 +838,12 @@ export const initMotion = () => {
           {
             xPercent: (parseFloat(el.style.top) < 50 ? -1 : 1) * 40,
             ease: "none",
-            scrollTrigger: { trigger: ".g-numbers", start: "top bottom", end: "bottom top", scrub: 0.8 },
+            scrollTrigger: {
+              trigger: ".g-numbers",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
           },
         );
       });
@@ -494,13 +851,13 @@ export const initMotion = () => {
 
     /* ---------------------------------------------------------- lab carousel: blur to sharp, one by one */
     gsap.from(".g-slide", {
-      x: 80,
+      x: -90,
       opacity: 0,
-      filter: "blur(14px)",
-      duration: 1.1,
+      filter: "blur(16px)",
+      duration: 1.2,
       ease: "power3.out",
-      stagger: 0.1,
-      scrollTrigger: { trigger: ".g-lab", start: "top 65%" },
+      stagger: 0.12,
+      scrollTrigger: { trigger: ".g-lab", start: "top 55%" },
     });
 
     /* ---------------------------------------------------------- dock: icons pop with a bounce */
@@ -510,8 +867,10 @@ export const initMotion = () => {
       duration: 0.9,
       ease: "back.out(2.6)",
       stagger: { each: 0.06, from: "center" },
-      scrollTrigger: { trigger: ".g-lab", start: "top 35%" },
+      scrollTrigger: { trigger: ".g-spot", start: "top 55%" },
     });
+
+    spotlightMotion();
 
     /* ---------------------------------------------------------- engagement: a stacked deck that fans out */
     const plans = $(".g-plan");
@@ -529,7 +888,8 @@ export const initMotion = () => {
           x: 0,
           y: 0,
           opacity: 1,
-          rotation: (_, el: HTMLElement) => parseFloat(el.style.getPropertyValue("--r")) || 0,
+          rotation: (_, el: HTMLElement) =>
+            parseFloat(el.style.getPropertyValue("--r")) || 0,
           duration: 1.3,
           ease: "expo.out",
           stagger: 0.05,
@@ -539,29 +899,52 @@ export const initMotion = () => {
     }
 
     /* ---------------------------------------------------------- lime band: icons drop in and bounce */
-    gsap.from(".g-band-icons li", {
-      y: -420,
-      rotation: () => gsap.utils.random(-180, 180),
-      duration: 1.6,
-      ease: "bounce.out",
-      stagger: { each: 0.08, from: "random" },
-      scrollTrigger: { trigger: ".g-band", start: "top 75%" },
-    });
+    const bandIcons = $(".g-band-icons li");
+    gsap.fromTo(
+      bandIcons,
+      { y: -460, rotation: (i) => (i % 2 ? 1 : -1) * (90 + ((i * 47) % 120)) },
+      {
+        y: 0,
+        // lands on the tilt the CSS gives it (GSAP owns the transform here, so CSS rotate is off)
+        rotation: (_, el: HTMLElement) =>
+          parseFloat(getComputedStyle(el).getPropertyValue("--r")) || 0,
+        duration: 1.5,
+        ease: "bounce.out",
+        stagger: { each: 0.07, from: "random" },
+        scrollTrigger: { trigger: ".g-band", start: "top 75%" },
+      },
+    );
     gsap.from(".g-band", {
       scale: 0.9,
       borderRadius: 60,
       ease: "none",
-      scrollTrigger: { trigger: ".g-band", start: "top bottom", end: "top 40%", scrub: 1 },
+      scrollTrigger: {
+        trigger: ".g-band",
+        start: "top bottom",
+        end: "top 40%",
+        scrub: 1,
+      },
     });
 
     /* ---------------------------------------------------------- generic reveals for everything else */
-    const generic = ".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)";
+    const generic =
+      ".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)";
     gsap.set(generic, { y: 40, opacity: 0 });
-    ScrollTrigger.batch(".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)", {
-      start: "top 92%",
-      onEnter: (batch) =>
-        gsap.to(batch, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.08, overwrite: true }),
-    });
+    ScrollTrigger.batch(
+      ".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)",
+      {
+        start: "top 92%",
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out",
+            stagger: 0.08,
+            overwrite: true,
+          }),
+      },
+    );
   });
 
   root.classList.add("motion-ready");

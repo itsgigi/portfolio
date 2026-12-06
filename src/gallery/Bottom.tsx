@@ -5,9 +5,16 @@ import type { Message } from "../utils/types";
 
 const GREETING: Message[] = [
   { sender: "system", content: "Hi! I'm Luigi's AI assistant." },
-  { sender: "system", content: "Ask me about his projects, results or availability." },
+  {
+    sender: "system",
+    content: "Ask me about his projects, results or availability.",
+  },
 ];
-const SUGGESTIONS = ["What results has he delivered?", "Is he available?", "What's his stack?"];
+const SUGGESTIONS = [
+  "What results has he delivered?",
+  "Is he available?",
+  "What's his stack?",
+];
 
 const Chat = () => {
   const [messages, setMessages] = useState<Message[]>(GREETING);
@@ -26,9 +33,18 @@ const Chat = () => {
     setInput("");
     track("ai_chat_message");
     const reply = await getOpenAIResponse(
-      next.map((m) => ({ role: m.sender === "user" ? ("user" as const) : ("assistant" as const), content: m.content })),
+      next.map((m) => ({
+        role: m.sender === "user" ? ("user" as const) : ("assistant" as const),
+        content: m.content,
+      })),
     );
-    setMessages([...next, { sender: "system", content: reply ?? "Sorry, something went wrong. Try again." }]);
+    setMessages([
+      ...next,
+      {
+        sender: "system",
+        content: reply ?? "Sorry, something went wrong. Try again.",
+      },
+    ]);
   };
 
   const send = (e: FormEvent) => {
@@ -39,7 +55,13 @@ const Chat = () => {
   return (
     <div className="g-chat g-reveal">
       <div className="g-chat-head">
-        <img src="/img/luigi.jpg" alt="" width={36} height={36} loading="lazy" />
+        <img
+          src="/img/luigi.jpg"
+          alt=""
+          width={36}
+          height={36}
+          loading="lazy"
+        />
         <div>
           <p>Ask my AI</p>
           <small>Trained on my work and projects</small>
@@ -48,7 +70,10 @@ const Chat = () => {
       </div>
       <div ref={log} className="g-chat-log" aria-live="polite">
         {messages.map((m, i) => (
-          <p key={i} className={m.sender === "user" ? "g-msg g-msg--me" : "g-msg"}>
+          <p
+            key={i}
+            className={m.sender === "user" ? "g-msg g-msg--me" : "g-msg"}
+          >
             {m.content}
           </p>
         ))}
@@ -74,7 +99,11 @@ const Chat = () => {
           placeholder="Ask anything…"
           autoComplete="off"
         />
-        <button type="submit" disabled={isLoading || !input.trim()} aria-label="Send">
+        <button
+          type="submit"
+          disabled={isLoading || !input.trim()}
+          aria-label="Send"
+        >
           ↑
         </button>
       </form>
@@ -92,7 +121,8 @@ export const Contact = () => (
         <span className="g-gray">something.</span>
       </h2>
       <p className="g-lede g-reveal">
-        From 2 days a week, on-site in Milan or remote. Tell me about the problem and the number you want to move.
+        From 2 days a week, on-site in Milan or remote. Tell me about the
+        problem and the number you want to move.
       </p>
       <div className="g-actions g-actions--left g-reveal">
         <a
@@ -131,17 +161,29 @@ export const Footer = () => (
         <a href="mailto:luigi.dl@hotmail.it">luigi.dl@hotmail.it</a>
       </li>
       <li>
-        <a href="https://www.linkedin.com/in/luigi-di-loreto-023361173/" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://www.linkedin.com/in/luigi-di-loreto-023361173/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           LinkedIn
         </a>
       </li>
       <li>
-        <a href="https://github.com/itsgigi" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://github.com/itsgigi"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           GitHub
         </a>
       </li>
       <li>
-        <a href="https://www.instagram.com/luigidiloreto/" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://www.instagram.com/luigidiloreto/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Instagram
         </a>
       </li>
