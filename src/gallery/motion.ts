@@ -542,9 +542,9 @@ const pageSnap = () => {
   let freeY = window.scrollY;
   let target = window.scrollY;
   let lastT = 0;
-  let lastAbs = 0;
   let consumed = false; // the current swipe already moved a page
-  let decaying = false;
+  const hist: number[] = [];
+  let lockUntil = 0;
 
   const gliding = () => !!tween?.isActive();
 
@@ -555,8 +555,11 @@ const pageSnap = () => {
     const dist = Math.abs(y - window.scrollY);
     tween = gsap.to(window, {
       scrollTo: { y, autoKill: false },
-      duration: Math.min(0.55, 0.28 + (dist / window.innerHeight) * 0.25),
-      ease: "power3.out",
+      duration: Math.min(0.75, 0.42 + (dist / window.innerHeight) * 0.25),
+      ease: "power2.out",
+      onComplete: () => {
+        lockUntil = performance.now() + 80;
+      },
     });
   };
 
@@ -587,14 +590,32 @@ const pageSnap = () => {
 
     const now = performance.now();
     const abs = Math.abs(e.deltaY);
-    // a new swipe: after a real pause, or deltas that rise again once the previous swipe was already
-    // decaying (momentum only ever shrinks; a busy frame can delay events but never makes them grow)
     const gap = now - lastT;
-    const fresh = gap > 320 || (decaying && abs > 4 && abs > lastAbs * 1.3 + 2);
-    if (fresh) decaying = false;
-    else if (abs < lastAbs - 0.3) decaying = true;
     lastT = now;
-    lastAbs = abs;
+    // A new swipe is either after a pause, or a stream of deltas that is speeding up again
+    // (recent average above the longer average). Trackpad momentum only slows down, so however
+    // long its tail lasts, or however its events are spaced, it never counts as a new swipe.
+    const prevAbs = hist.length ? hist[hist.length - 1] : 0;
+    if (gap > 200) hist.length = 0;
+    hist.push(abs);
+    if (hist.length > 120) hist.shift();
+    // the very start of a swipe is covered by the pause rule; after that only a clear re-acceleration counts
+    // a new swipe during the old one's tail: three rising deltas in a row, well above the tail's level
+    const n = hist.length;
+    const rising =
+      n >= 14 &&
+      hist[n - 1] > hist[n - 2] &&
+      hist[n - 2] > hist[n - 3] &&
+      hist[n - 3] > hist[n - 4];
+    const accelerating =
+      rising &&
+      abs > 10 &&
+      abs > (hist.slice(n - 14, n - 4).reduce((a, b) => a + b, 0) / 10) * 1.5;
+    // a pause starts a new swipe, unless the stream picks up where a still-strong momentum left off
+    // (a busy frame can hold events back for a while, but momentum never comes back stronger)
+    const resumed = prevAbs > 6 && abs <= prevAbs * 1.25 && gap < 400;
+    const fresh = (gap > 200 && !resumed) || accelerating;
+    if (accelerating) hist.splice(0, n - 4); // start measuring the new swipe from here
     if (fresh) consumed = false;
     if (abs < 1) return;
     const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
@@ -613,6 +634,9 @@ const pageSnap = () => {
       const list = stops();
       const s = list[indexAt(list, from)];
       freeY = Math.min(Math.max(from + e.deltaY, s.top), s.end);
+      // snap the last few pixels in the direction of travel, so the edge is exact
+      if (dir === 1 && freeY > s.end - 4) freeY = s.end;
+      if (dir === -1 && freeY < s.top + 4) freeY = s.top;
       target = freeY;
       free?.kill();
       free = gsap.to(window, {
@@ -620,10 +644,11 @@ const pageSnap = () => {
         duration: 0.5,
         ease: "power3.out",
       });
-      if (freeY === s.end || freeY === s.top) consumed = true; // the edge needs a fresh swipe
+      if ((dir === 1 && freeY === s.end) || (dir === -1 && freeY === s.top))
+        consumed = true; // the edge needs a fresh swipe // the edge needs a fresh swipe
       return;
     }
-    if (consumed) return; // momentum of a swipe that already turned a page
+    if (consumed || gliding() || now < lockUntil) return; // one section per swipe, never mid-glide
     consumed = true;
     if (Math.abs(next - from) > 2) glide(next);
   };
