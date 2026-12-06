@@ -178,14 +178,14 @@ export const About = () => (
         </div>
       </div>
     </div>
-    <Logos />
   </section>
 );
 
 const BRANDS = ["Joivy", "H14", "Piksel", "Hotel Olimpia", "Nights of Milan", "Alessia's Flat", "Days of Milan"];
 
-const Logos = () => (
-  <div className="g-logos">
+/** A short strip under About: it peeks in with a small scroll instead of taking a whole page. */
+export const Logos = () => (
+  <section className="g-logos g-wrap g-peek">
     <h2 className="g-h3 g-reveal">
       Worked with <span className="g-gray">the best.</span>
     </h2>
@@ -199,7 +199,7 @@ const Logos = () => (
         ))}
       </ul>
     </div>
-  </div>
+  </section>
 );
 
 export const Statement = () => (

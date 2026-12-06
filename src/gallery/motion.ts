@@ -64,6 +64,13 @@ const deckMotion = () => {
     const f = rel(fanBox);
     return { x: f.x + f.w / 2 - W() / 2 + (i - n / 2) * 4, y: f.y + f.h + 120, rotation: (i - n / 2) * 2.5, scale: 0.82 };
   };
+  // the pile the deck folds into on its way down: centred on the staircase, so while the page glides
+  // the cards travel with it instead of leaving the screen
+  const stairsBox = document.querySelector<HTMLElement>(".g-stairs");
+  const pile = (i: number) => {
+    const b = stairsBox ? rel(stairsBox) : rel(fanBox);
+    return { x: b.x + b.w / 2 - W() / 2 + (i - n / 2) * 5, y: b.y + b.h / 2 - H() / 2 - 30, rotation: (i - n / 2) * 2.5, scale: 0.86 };
+  };
   const stair = (i: number) => {
     const s = rel(slots[i]);
     return { x: s.x + s.w / 2 - W() / 2, y: s.y + s.h / 2 - H() / 2, rotation: 0, scale: s.w / W() };
@@ -93,28 +100,20 @@ const deckMotion = () => {
     .to(tags, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(2.4)", stagger: 0.15 }, 1.9)
     .from(".g-hero-sub, .g-hero-actions", { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.8);
 
+  let refreshTravel = () => {};
   intro.add(() => {
     // scrubbed travel: fan folds into a deck, sinks, then deals itself onto the staircase
-    const travel = gsap.timeline({
-      scrollTrigger: {
-        trigger: zone,
-        start: "top top",
-        // ends exactly where the intro page lands, so the deal finishes as the page settles
-        endTrigger: ".g-intro",
-        end: () => `top ${(document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0}px`,
-        scrub: 1.4,
-        invalidateOnRefresh: true,
-      },
-    });
+    // played (not scrubbed) as the intro page arrives: the same calm pace however fast you scroll
+    const travel = gsap.timeline({ paused: true });
     travel
       .fromTo(
         cards,
         { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, scale: 1 },
         {
-          x: (i) => folded(i).x,
-          y: (i) => folded(i).y,
-          rotation: (i) => folded(i).rotation,
-          scale: (i) => folded(i).scale,
+          x: (i) => pile(i).x,
+          y: (i) => pile(i).y,
+          rotation: (i) => pile(i).rotation,
+          scale: (i) => pile(i).scale,
           duration: 0.35,
           ease: "power2.inOut",
           immediateRender: false,
@@ -130,18 +129,31 @@ const deckMotion = () => {
           rotation: (i) => (i % 2 ? -2 : 2),
           scale: (i) => stair(i).scale,
           duration: 0.55,
-          ease: "power2.inOut",
+          ease: "power3.inOut",
           stagger: 0.04,
         },
         0.3,
       )
       .to(cards, { rotation: 0, duration: 0.07 }, ">")
       .to(stairTags, { scale: 1, opacity: 1, duration: 0.08, ease: "back.out(2.4)", stagger: 0.02 }, ">-0.04");
+    travel.duration(1.7);
+    const st = ScrollTrigger.create({
+      trigger: ".g-intro",
+      start: "top 70%",
+      onEnter: () => travel.timeScale(1).play(),
+      onLeaveBack: () => travel.timeScale(1.6).reverse(),
+    });
+    if (st.progress > 0 || window.scrollY > st.start) travel.progress(1);
+    refreshTravel = () => {
+      const p = travel.progress();
+      travel.invalidate();
+      travel.progress(p);
+    };
   });
 
   const onResize = () => {
-    if (!intro.isActive()) return;
-    intro.progress(1);
+    if (intro.isActive()) intro.progress(1);
+    refreshTravel();
   };
   window.addEventListener("resize", onResize);
 };
@@ -183,6 +195,12 @@ const pageSnap = () => {
       const end = Math.min(max, Math.max(top, Math.round(r.bottom + window.scrollY - window.innerHeight)));
       return { top, end, tall: end - top > 80 };
     });
+    // short strips (.g-peek) get their own stop: the page lifts just enough to show them
+    $(".g-peek").forEach((el) => {
+      const y = Math.min(max, Math.round(el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight));
+      list.push({ top: y, end: y, tall: false });
+    });
+    list.sort((a, b) => a.top - b.top);
     const last = list[list.length - 1];
     if (!last || last.end < max - 2) list.push({ top: max, end: max, tall: false });
     return list;
@@ -196,21 +214,24 @@ const pageSnap = () => {
   };
 
   let tween: gsap.core.Tween | null = null;
+  let free: gsap.core.Tween | null = null;
+  let freeY = window.scrollY;
   let target = window.scrollY;
   let lastT = 0;
   let lastAbs = 0;
   let consumed = false; // the current swipe already moved a page
-  let turnT = 0;
+  let decaying = false;
 
   const gliding = () => !!tween?.isActive();
 
   const glide = (y: number) => {
     target = y;
     tween?.kill();
+    free?.kill();
     const dist = Math.abs(y - window.scrollY);
     tween = gsap.to(window, {
       scrollTo: { y, autoKill: false },
-      duration: Math.min(0.75, 0.4 + (dist / window.innerHeight) * 0.35),
+      duration: Math.min(0.55, 0.28 + (dist / window.innerHeight) * 0.25),
       ease: "power3.out",
     });
   };
@@ -238,34 +259,40 @@ const pageSnap = () => {
 
     const now = performance.now();
     const abs = Math.abs(e.deltaY);
-    // a new swipe: after a pause, or a delta that rises again once the last turn's own ramp-up is over
-    const fresh = now - lastT > 110 || (now - turnT > 220 && abs > 6 && abs > lastAbs * 1.6 + 3);
+    // a new swipe: after a real pause, or deltas that rise again once the previous swipe was already
+    // decaying (momentum only ever shrinks; a busy frame can delay events but never makes them grow)
+    const gap = now - lastT;
+    const fresh = gap > 320 || (decaying && abs > 4 && abs > lastAbs * 1.3 + 2);
+    if (fresh) decaying = false;
+    else if (abs < lastAbs - 0.3) decaying = true;
     lastT = now;
     lastAbs = abs;
     if (fresh) consumed = false;
     if (abs < 1) return;
     const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
 
-    const from = gliding() ? target : window.scrollY;
+    const freeOn = !!free?.isActive();
+    const from = gliding() ? target : freeOn ? freeY : window.scrollY;
     const next = nextFrom(from, dir);
 
     if (next === null) {
-      // inside a tall page: follow the finger, stop at its edge
+      // inside a tall page: plain smooth scrolling, no snapping, stops at the page edge
+      if (consumed) return; // leftover momentum of the swipe that brought us here
       if (gliding()) {
         if (!fresh) return;
         tween?.kill();
       }
       const list = stops();
-      const s = list[indexAt(list, window.scrollY)];
-      const y = Math.min(Math.max(window.scrollY + e.deltaY, s.top), s.end);
-      window.scrollTo(0, y);
-      target = y;
-      if (y === s.end || y === s.top) consumed = true; // the edge needs a fresh swipe
+      const s = list[indexAt(list, from)];
+      freeY = Math.min(Math.max(from + e.deltaY, s.top), s.end);
+      target = freeY;
+      free?.kill();
+      free = gsap.to(window, { scrollTo: { y: freeY, autoKill: false }, duration: 0.5, ease: "power3.out" });
+      if (freeY === s.end || freeY === s.top) consumed = true; // the edge needs a fresh swipe
       return;
     }
     if (consumed) return; // momentum of a swipe that already turned a page
     consumed = true;
-    turnT = now;
     if (Math.abs(next - from) > 2) glide(next);
   };
 
@@ -285,6 +312,7 @@ const pageSnap = () => {
   return () => {
     root.classList.remove("js-snap");
     tween?.kill();
+    free?.kill();
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKey);
   };
@@ -427,24 +455,40 @@ export const initMotion = () => {
     /* ---------------------------------------------------------- numbers: tiles fly in from the edges, then drift */
     const tiles = $(".g-tile");
     if (tiles.length && window.innerWidth > 700) {
-      gsap.from(tiles, {
-        x: (_, el: HTMLElement) => (parseFloat(el.style.left) < 50 ? -1 : 1) * gsap.utils.random(300, 600),
-        y: () => gsap.utils.random(-200, 200),
-        rotation: () => gsap.utils.random(-60, 60),
-        scale: 0.4,
-        opacity: 0,
-        duration: 1.4,
-        ease: "expo.out",
-        stagger: { each: 0.04, from: "center" },
-        scrollTrigger: { trigger: ".g-numbers", start: "top 70%" },
-      });
+      const tilt = (el: HTMLElement) => parseFloat(el.style.getPropertyValue("--r")) || 0;
+      const side = (el: HTMLElement) => (parseFloat(el.style.left) < 50 ? -1 : 1);
+      // values are fixed per tile (no randomness), so a refresh never moves them
+      gsap.fromTo(
+        tiles,
+        {
+          x: (i, el: HTMLElement) => side(el) * (320 + ((i * 97) % 260)),
+          y: (i) => ((i * 131) % 360) - 180,
+          rotation: (i, el: HTMLElement) => tilt(el) + (i % 2 ? 50 : -50),
+          scale: 0.4,
+          opacity: 0,
+        },
+        {
+          x: 0,
+          y: 0,
+          rotation: (_, el: HTMLElement) => tilt(el),
+          scale: 1,
+          opacity: 1,
+          duration: 1.3,
+          ease: "expo.out",
+          stagger: { each: 0.04, from: "center" },
+          scrollTrigger: { trigger: ".g-numbers", start: "top 60%", toggleActions: "play none none none" },
+        },
+      );
       tiles.forEach((el) => {
-        const top = parseFloat(el.style.top) < 50;
-        gsap.to(el, {
-          x: top ? -90 : 90,
-          ease: "none",
-          scrollTrigger: { trigger: ".g-numbers", start: "top bottom", end: "bottom top", scrub: 1 },
-        });
+        gsap.fromTo(
+          el,
+          { xPercent: 0 },
+          {
+            xPercent: (parseFloat(el.style.top) < 50 ? -1 : 1) * 40,
+            ease: "none",
+            scrollTrigger: { trigger: ".g-numbers", start: "top bottom", end: "bottom top", scrub: 0.8 },
+          },
+        );
       });
     }
 

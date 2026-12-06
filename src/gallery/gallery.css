@@ -700,7 +700,7 @@ html:not(.motion) .g-stair-fallback {
 /* ------------------------------------------------------------ logos */
 
 .g-logos {
-  padding-top: clamp(24px, 4vh, 48px);
+  padding-block: clamp(28px, 5vh, 56px);
 }
 
 .g-logos .g-small {
@@ -2098,15 +2098,8 @@ html:not(.motion) .g-plan {
   .g-about-card {
     height: auto;
     flex: 1 1 0;
-    min-height: 220px;
-    max-height: 520px;
-  }
-  .g-logos {
-    flex: none;
-    padding-top: clamp(14px, 2.6vh, 32px);
-  }
-  .g-logo-marquee {
-    margin-top: 10px;
+    min-height: 240px;
+    max-height: 580px;
   }
   .g-lab {
     padding-block: clamp(12px, 2.2vh, 28px);
@@ -2134,5 +2127,21 @@ html:not(.motion) .g-plan {
     width: 64px;
     height: 64px;
     margin-top: -12px;
+  }
+}
+
+/* numbers: with motion on, GSAP owns the tile transform (tilt included); the float uses margin so the two never mix */
+html.motion .g-tile {
+  rotate: none;
+  animation-name: bob-margin;
+}
+
+@keyframes bob-margin {
+  0%,
+  100% {
+    margin-top: 0;
+  }
+  50% {
+    margin-top: -6px;
   }
 }
