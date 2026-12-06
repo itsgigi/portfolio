@@ -11,12 +11,12 @@ const Numbers = () => (
   <section className="section numbers" aria-labelledby="numbers-title">
     <div className="container-wide">
       <h2 id="numbers-title" className="headline-l reveal">
-        The work, measured.
+        The work, <span className="muted">measured.</span>
       </h2>
       <p className="intro numbers-intro reveal">Every project I take on starts from a number to move.</p>
       <ul className="numbers-grid">
         {NUMBERS.map((n) => (
-          <li key={n.caption} className="tile number reveal">
+          <li key={n.caption} className="card number reveal">
             <p className="number-pre">{n.pre}</p>
             <p className="number-value">{n.value}</p>
             <p className="number-caption">{n.caption}</p>

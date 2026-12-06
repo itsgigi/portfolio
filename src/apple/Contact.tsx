@@ -40,7 +40,7 @@ const Chat = () => {
   const fresh = messages.length === GREETING.length;
 
   return (
-    <div className="tile chat reveal">
+    <div className="card chat reveal">
       <div className="chat-head">
         <img src="/img/luigi.jpg" alt="" width={36} height={36} loading="lazy" />
         <div>
@@ -86,24 +86,27 @@ const Chat = () => {
 
 const Contact = () => (
   <section id="contact" className="section contact">
-    <div className="hero-glow hero-glow--soft" aria-hidden="true" />
+    <div className="container-wide">
+      <div className="contact-panel">
     <div className="container center contact-copy">
       <p className="eyebrow-serif reveal">Let's talk</p>
-      <h2 className="headline-xl reveal">Let's build something.</h2>
+      <h2 className="headline-xl reveal">
+        Let's build <em className="serif">something.</em>
+      </h2>
       <p className="intro reveal">
         Available for contract work, from 2 days a week, on-site in Milan or remote. Tell me about the problem and the
         number you want to move.
       </p>
       <div className="hero-ctas reveal">
         <a
-          className="btn btn-blue"
+          className="btn btn-dark"
           href="mailto:luigi.dl@hotmail.it?subject=Project%20inquiry"
           onClick={() => track("social_click", { platform: "email" })}
         >
           Email me
         </a>
         <a
-          className="btn btn-outline"
+          className="btn btn-white"
           href="https://www.linkedin.com/in/luigi-di-loreto-023361173/"
           target="_blank"
           rel="noopener noreferrer"
@@ -115,6 +118,8 @@ const Contact = () => (
     </div>
     <div className="container">
       <Chat />
+    </div>
+      </div>
     </div>
   </section>
 );

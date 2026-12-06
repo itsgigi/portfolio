@@ -64,7 +64,7 @@ const ProjectDialog = ({ project, onClose }: { project: Project | null; onClose:
           )}
           {project.url && (
             <a
-              className="btn btn-blue"
+              className="btn btn-dark"
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"

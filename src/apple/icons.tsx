@@ -67,3 +67,30 @@ export const IconChat = (p: SVGProps<SVGSVGElement>) => (
     <path d="M9 11.5A3.5 3.5 0 0 1 12.5 8h15A3.5 3.5 0 0 1 31 11.5v10a3.5 3.5 0 0 1-3.5 3.5H18l-6 5v-5h0.5A3.5 3.5 0 0 1 9 21.5z" />
   </svg>
 );
+
+export const IconBolt = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M22 5 9 23h10l-2 12 13-18H20z" />
+  </svg>
+);
+
+export const IconChart = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M8 32h24M12 27v-6M18 27v-11M24 27v-8M30 27V11" />
+  </svg>
+);
+
+export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="20" cy="20" r="14" />
+    <path d="m14 20 4 4 8-8" />
+  </svg>
+);
+
+export const IconRocket = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M23 27c7-4 10-11 10-20-9 0-16 3-20 10l-4 1-3 4 6 1 5 5 1 6 4-3z" />
+    <circle cx="25" cy="15" r="2.5" />
+    <path d="M12 28c-2 1-3 3-3 6 3 0 5-1 6-3" />
+  </svg>
+);

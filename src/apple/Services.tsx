@@ -1,5 +1,5 @@
 import { track } from "@vercel/analytics";
-import { IconChat, IconCode, IconCompass, IconEar, IconLoop, IconShield, IconSpark, IconTarget } from "./icons";
+import { IconCode, IconCompass, IconSpark } from "./icons";
 
 const SERVICES = [
   {
@@ -27,26 +27,22 @@ const SERVICES = [
   },
 ];
 
-const PROCESS = [
-  { Icon: IconEar, name: "Discovery first", text: "I start from the people who use it." },
-  { Icon: IconTarget, name: "KPIs before code", text: "We agree on the number to move." },
-  { Icon: IconSpark, name: "AI-native delivery", text: "AI tools from design to testing." },
-  { Icon: IconShield, name: "Production-ready", text: "Fast, accessible, maintainable." },
-  { Icon: IconLoop, name: "Short iterations", text: "Ship small, measure, repeat." },
-  { Icon: IconChat, name: "Direct line", text: "You talk to the person who builds it." },
-];
 
-export const Services = () => (
-  <section id="services" className="section section-gray">
+const Services = () => (
+  <section id="services" className="section">
     <div className="container-wide">
       <header className="section-header">
         <p className="eyebrow reveal">Services</p>
-        <h2 className="headline-l reveal">Which engagement is right for you?</h2>
+        <h2 className="headline-l reveal">
+          Which engagement is <span className="muted">right for</span> <em className="serif">you?</em>
+        </h2>
       </header>
       <ul className="services-grid">
         {SERVICES.map(({ Icon, name, tagline, specs }) => (
-          <li key={name} className="service reveal">
-            <Icon className="service-icon" width={56} height={56} />
+          <li key={name} className="card service reveal">
+            <span className="icon-badge">
+              <Icon width={30} height={30} />
+            </span>
             <h3 className="service-name">{name}</h3>
             <p className="service-tagline">{tagline}</p>
             <hr />
@@ -66,19 +62,4 @@ export const Services = () => (
   </section>
 );
 
-export const Process = () => (
-  <section className="section">
-    <div className="container">
-      <h2 className="headline-l center reveal">How I work.</h2>
-      <ul className="process-grid">
-        {PROCESS.map(({ Icon, name, text }) => (
-          <li key={name} className="process-item reveal">
-            <Icon />
-            <h3>{name}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
+export default Services;

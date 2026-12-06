@@ -5,12 +5,14 @@ const STACK = ["React", "Next.js", "TypeScript", "React Native", "Python", "Lang
 const About = () => (
   <section id="about" className="section">
     <div className="container-wide about-grid">
-      <figure className="tile about-photo reveal">
+      <figure className="card about-photo reveal">
         <img src="/img/luigi.jpg" alt="Portrait of Luigi Di Loreto" width={734} height={1100} loading="lazy" />
       </figure>
-      <div className="tile about-copy reveal">
+      <div className="card about-copy reveal">
         <p className="eyebrow">About</p>
-        <h2 className="headline-m">Close to the business. Since the hotel days.</h2>
+        <h2 className="headline-m">
+          Close to the business. <span className="muted">Since the</span> <em className="serif">hotel days.</em>
+        </h2>
         <p>
           I'm Luigi, a software engineer in Milan. I build web products with React, Next.js and TypeScript, and I like
           owning them end to end: understanding the goal, shipping it, measuring it.

@@ -28,11 +28,13 @@ const Work = () => {
       <div className="container-wide">
         <header className="section-header">
           <p className="eyebrow reveal">Selected work</p>
-          <h2 className="headline-l reveal">Shipped. Measured.</h2>
+          <h2 className="headline-l reveal">
+            Shipped. <span className="muted">With</span> <em className="serif">results.</em>
+          </h2>
         </header>
         <ul className="work-grid">
           {projects.map((project) => (
-            <li key={project.name} className="tile work-tile reveal">
+            <li key={project.name} className="card work-tile reveal">
               <div className="work-copy">
                 <p className="eyebrow">{project.client}</p>
                 <h3 className="headline-m">{project.name}</h3>

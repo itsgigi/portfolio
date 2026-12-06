@@ -17,13 +17,15 @@ const Lab = () => {
       <div className="container-wide">
         <header className="section-header">
           <p className="eyebrow reveal">Lab</p>
-          <h2 className="headline-l reveal">Experiments in motion, 3D and AI.</h2>
+          <h2 className="headline-l reveal">
+            Experiments in <em className="serif">motion,</em> <span className="muted">3D and AI.</span>
+          </h2>
         </header>
       </div>
 
       <ul className="gallery" aria-label="Experiments">
         {showcaseProjects.map((project) => (
-          <li key={project.name} className="tile gallery-card">
+          <li key={project.name} className="card gallery-card">
             <button type="button" className="gallery-open" onClick={() => openProject(project)}>
               <img src={project.image} alt="" width={1280} height={800} loading="lazy" />
               <span className="gallery-text">
@@ -35,7 +37,7 @@ const Lab = () => {
           </li>
         ))}
         {mobileProjects.map((project) => (
-          <li key={project.name} className="tile gallery-card gallery-card--phone">
+          <li key={project.name} className="card gallery-card gallery-card--phone">
             <div className="gallery-phone">
               <img src={project.image} alt={`${project.name} app screen`} width={462} height={1000} loading="lazy" />
             </div>
