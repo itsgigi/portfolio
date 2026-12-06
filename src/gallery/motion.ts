@@ -897,14 +897,17 @@ export const initMotion = () => {
 
     spotlightMotion();
 
-    /* ---------------------------------------------------------- engagement: a stacked deck that fans out */
+    /* ---------------------------------------------------------- process: the step cards start stacked, then fan out */
     const plans = $(".g-plan");
     if (plans.length && window.innerWidth > 560) {
-      const mid = plans[1];
+      // stacked at the centre of the row first
+      const row = plans[0].parentElement as HTMLElement;
       gsap.fromTo(
         plans,
         {
-          x: (_, el: HTMLElement) => mid.offsetLeft - el.offsetLeft,
+          x: (_, el: HTMLElement) =>
+            row.clientWidth / 2 -
+            (el.offsetLeft - row.offsetLeft + el.offsetWidth / 2),
           rotation: 0,
           y: 120,
           opacity: 0,

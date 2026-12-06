@@ -26,7 +26,7 @@ export const Nav = () => (
           <a href="#numbers">Results</a>
         </li>
         <li>
-          <a href="#engagement">Engagement</a>
+          <a href="#process">Process</a>
         </li>
         <li>
           <a href="#lab">Lab</a>
@@ -118,7 +118,7 @@ const Intro = () => (
         days a week, in Milan or remote.
       </p>
       <div className="g-actions g-actions--left g-reveal">
-        <a className="g-btn g-btn--dark" href="#engagement">
+        <a className="g-btn g-btn--dark" href="#contact">
           Start a project
         </a>
         <a className="g-btn g-btn--light" href="#work">

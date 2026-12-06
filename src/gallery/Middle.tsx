@@ -558,52 +558,97 @@ const Dock = () => (
   </div>
 );
 
-/* ------------------------------------------------------------ engagement */
+/* ------------------------------------------------------------ process */
 
-const PLANS = [
+const STEPS = [
   {
-    name: "Sprint",
-    big: "2",
-    unit: "weeks",
-    note: "A scoped feature, an audit or a prototype",
+    name: "Discover",
+    big: "01",
+    unit: "the problem",
+    note: "Calls and on-site days with stakeholders and users, to understand the business and what has to move.",
     tone: "white",
-    r: -4,
+    r: -6,
   },
   {
-    name: "Part-time",
-    big: "2",
-    unit: "days / week",
-    note: "Ongoing product work, on-site or remote",
+    name: "Define",
+    big: "02",
+    unit: "scope & KPIs",
+    note: "Requirements, scope and success KPIs written down and agreed before any code.",
+    tone: "white",
+    r: -2,
+  },
+  {
+    name: "Build",
+    big: "03",
+    unit: "full-stack",
+    note: "Delivery in small, shippable steps, on-site in Milan or remote.",
     tone: "orange",
-    r: 0,
-    badge: "Popular",
+    r: 1.5,
+    badge: "Hands-on",
   },
   {
-    name: "Project",
-    big: "1",
-    unit: "clear scope",
-    note: "Fixed goal, KPIs agreed upfront",
+    name: "Measure",
+    big: "04",
+    unit: "the numbers",
+    note: "We check the KPIs together, keep what worked and iterate on the rest.",
     tone: "white",
-    r: 5,
+    r: 6,
   },
 ];
 
-const SPOT_TILES = [
-  "/img/event2.jpg",
-  "/img/shot-rado.jpg",
-  "/img/event6.jpg",
-  "/img/shot-mustang.jpg",
-  "/img/event3.jpg",
-  "/img/shot-roma.jpg",
-  "/img/event5.jpg",
-  "/img/shot-daysof.jpg",
-  "/img/event1.jpg",
-  "/img/shot-viewsource.jpg",
-  "/img/shot-alessia.jpg",
-  "/img/event4.jpg",
-  "/img/sf_screen.jpg",
-  "/img/shot-scafati.jpg",
+type SpotTile =
+  | { img: string; pos?: string }
+  | { big: string; small: string; tone: "orange" | "blue" | "lime" | "pink" }
+  | { brand: string; dark?: boolean };
+
+/** Nights of Milan: event photos, numbers and the brands that joined (the centre cell stays free). */
+const SPOT_TILES: SpotTile[] = [
+  { img: "/img/event2.jpg" },
+  { big: "40", small: "events", tone: "orange" },
+  { img: "/img/event3.jpg", pos: "60% 40%" },
+  { brand: "Mattel" },
+  { img: "/img/event5.jpg" },
+  { big: "32", small: "venues", tone: "blue" },
+  { img: "/img/event1.jpg" },
+  { img: "/img/event4.jpg" },
+  { big: "4,500+", small: "tickets sold", tone: "lime" },
+  { img: "/img/event6.jpg", pos: "50% 60%" },
+  { brand: "Cortilia" },
+  { big: "10k", small: "on Instagram", tone: "pink" },
+  { brand: "Doppio Malto" },
+  { brand: "WAO", dark: true },
 ];
+
+const SpotCell = ({ t }: { t: SpotTile }) => {
+  if ("img" in t)
+    return (
+      <li className="g-spot-tile">
+        <img
+          src={t.img}
+          alt=""
+          width={400}
+          height={400}
+          loading="lazy"
+          style={t.pos ? { objectPosition: t.pos } : undefined}
+        />
+      </li>
+    );
+  if ("big" in t)
+    return (
+      <li className={`g-spot-tile g-spot-stat g-spot-stat--${t.tone}`}>
+        <strong>{t.big}</strong>
+        <span>{t.small}</span>
+      </li>
+    );
+  return (
+    <li
+      className={`g-spot-tile g-spot-brand${t.dark ? " g-spot-brand--dark" : ""}`}
+    >
+      <small>with</small>
+      <strong>{t.brand}</strong>
+    </li>
+  );
+};
 
 /**
  * The stack dock, then a giant portrait that shrinks into the middle of a wall of work as you scroll.
@@ -614,17 +659,15 @@ export const Spotlight = () => (
     <div className="g-spot-stage">
       <Dock />
       <h2 id="spot-title" className="g-sr">
-        People and projects
+        Nights of Milan, the community I co-founded
       </h2>
       <ul className="g-spot-grid" aria-hidden="true">
         {[...SPOT_TILES.slice(0, 7), null, ...SPOT_TILES.slice(7)].map(
-          (src, i) =>
-            src ? (
-              <li key={src} className="g-spot-tile">
-                <img src={src} alt="" width={400} height={400} loading="lazy" />
-              </li>
+          (t, i) =>
+            t ? (
+              <SpotCell key={i} t={t} />
             ) : (
-              <li key={`center-${i}`} className="g-spot-center" />
+              <li key="center" className="g-spot-center" />
             ),
         )}
       </ul>
@@ -636,27 +679,29 @@ export const Spotlight = () => (
           height={1100}
           loading="lazy"
         />
-        <span className="g-handle g-handle--red g-spot-tag">@luigi</span>
-        <span className="g-spot-like">♥ Hire</span>
+        <span className="g-handle g-handle--red g-spot-tag">
+          @nightsofmilan
+        </span>
+        <span className="g-spot-like">♥ Join</span>
         <figcaption>
           <strong>Luigi Di Loreto</strong>
-          <span>Software engineer · Milan</span>
+          <span>Co-founder, Nights of Milan</span>
         </figcaption>
       </figure>
     </div>
   </section>
 );
 
-export const Engagement = () => (
-  <section id="engagement" className="g-plans-sec g-page g-wrap">
+export const Process = () => (
+  <section id="process" className="g-plans-sec g-page g-wrap">
     <div className="g-plans-copy">
       <span className="g-chip-icon g-reveal" aria-hidden="true">
         ◐
       </span>
-      <h2 className="g-h2">Engagement</h2>
+      <h2 className="g-h2">Process</h2>
       <p className="g-lede g-reveal">
-        Contract work with a clear scope and the KPIs we agree on. Pick the
-        format that fits your team.
+        How I work with a team, from the first call to the numbers. Contract
+        work from 2 days a week.
       </p>
       <a
         className="g-btn g-btn--dark g-btn--sm g-reveal"
@@ -666,8 +711,8 @@ export const Engagement = () => (
         Let's talk
       </a>
     </div>
-    <ul className="g-plans">
-      {PLANS.map((p) => (
+    <ol className="g-plans g-plans--steps">
+      {STEPS.map((p) => (
         <li
           key={p.name}
           className={`g-plan g-plan--${p.tone} g-reveal`}
@@ -684,7 +729,7 @@ export const Engagement = () => (
           <p className="g-plan-note">{p.note}</p>
         </li>
       ))}
-    </ul>
+    </ol>
   </section>
 );
 
@@ -769,7 +814,7 @@ const Duo = () => (
     </article>
     <article className="g-duo-card g-duo-card--white g-reveal">
       <img
-        src="/img/shot-rado.jpg"
+        src="/img/event3.jpg"
         alt=""
         width={800}
         height={1000}
@@ -778,16 +823,21 @@ const Duo = () => (
       <div className="g-duo-text">
         <span aria-hidden="true">◆</span>
         <h3>
-          Archive
+          Brands
           <br />
-          of experiments
+          at the table
         </h3>
         <p>
-          Awwwards recreations, scroll stories and AI-built showcases from the
-          lab.
+          Mattel, Cortilia, Doppio Malto and WAO joined our nights. 10k people
+          follow along on Instagram.
         </p>
-        <a className="g-btn g-btn--dark g-btn--xs" href="#lab">
-          Open the lab
+        <a
+          className="g-btn g-btn--dark g-btn--xs"
+          href="https://www.instagram.com/nightsofmilan/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Follow the nights
         </a>
       </div>
     </article>

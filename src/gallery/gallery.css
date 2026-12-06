@@ -1890,12 +1890,14 @@ html:not(.motion) .g-plan {
   background: #fff;
 }
 
+/* the photo bleeds in from the right and fades out behind the text, so the title always stays readable */
 .g-duo-card--white > img {
-  inset: 0 0 auto auto;
-  width: 78%;
-  height: 72%;
-  border-radius: 0 0 0 24px;
-  object-position: top;
+  inset: 0 0 0 auto;
+  width: 64%;
+  height: 100%;
+  object-position: center;
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
 }
 
 .g-duo-text {
@@ -2132,10 +2134,6 @@ html:not(.motion) .g-plan {
     flex: 1 1 0;
     min-height: 240px;
     max-height: 580px;
-  }
-  /* leaves the top of the lime band peeking in below the plans */
-  .g-plans-sec {
-    min-height: calc(100svh - var(--nav-h) - 96px);
   }
 }
 
@@ -2500,4 +2498,101 @@ html.motion .g-tile {
     --y: 12px;
     --r: 14deg;
   }
+}
+
+/* ------------------------------------------------------------ process: four step cards in a fan */
+
+@media (min-width: 901px) {
+  #process {
+    grid-template-columns: 0.7fr 1.3fr;
+  }
+}
+
+.g-plans--steps .g-plan {
+  width: clamp(150px, 12.8vw, 190px);
+  min-height: 260px;
+  margin: 0 -3px;
+}
+
+.g-plans--steps .g-plan-note {
+  opacity: 0.75;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.g-plans--steps .g-plan-big small {
+  font-family: inherit;
+}
+
+/* ------------------------------------------------------------ Nights of Milan wall: numbers and brands between the photos */
+
+.g-spot-stat,
+.g-spot-brand {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px;
+  text-align: center;
+}
+
+.g-spot-stat strong {
+  font-family: var(--display);
+  font-size: clamp(26px, 2.6vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.g-spot-stat span {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.g-spot-stat--orange {
+  background: var(--orange);
+  color: #fff;
+}
+
+.g-spot-stat--blue {
+  background: var(--blue);
+  color: #fff;
+}
+
+.g-spot-stat--lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.g-spot-stat--pink {
+  background: var(--pink);
+  color: #fff;
+}
+
+.g-spot-brand {
+  background: #fff;
+  color: var(--ink);
+}
+
+.g-spot-brand small {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.g-spot-brand strong {
+  font-family: var(--display);
+  font-size: clamp(16px, 1.5vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.g-spot-brand--dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+.g-spot-brand--dark small {
+  color: rgba(255, 255, 255, 0.6);
 }

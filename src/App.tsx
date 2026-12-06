@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { About, DeckZone, Logos, Nav, Statement } from "./gallery/Top";
 import {
   Cases,
-  Engagement,
+  Process,
   Finale,
   Folder,
   Lab,
@@ -26,10 +26,10 @@ const App = () => {
         <Logos />
         <Statement />
         <Cases />
+        <Process />
         <Numbers />
         <Lab />
         <Spotlight />
-        <Engagement />
         <Finale />
         <Contact />
       </main>
