@@ -1,26 +1,34 @@
 import { Analytics } from "@vercel/analytics/react";
-import Hero from "./sections/Hero";
-import About from "./sections/About";
-import { Lab, SelectedWork } from "./sections/Work";
-import Services from "./sections/Services";
-import Contact from "./sections/Contact";
-import Dock from "./swarm/Dock";
-import Motion from "./motion/Motion";
+import Nav from "./apple/Nav";
+import Hero from "./apple/Hero";
+import Numbers from "./apple/Numbers";
+import Work from "./apple/Work";
+import { Process, Services } from "./apple/Services";
+import About from "./apple/About";
+import Lab from "./apple/Lab";
+import Contact from "./apple/Contact";
+import Footer from "./apple/Footer";
+import { useReveal } from "./apple/useReveal";
 
-const App = () => (
-  <>
-    <main>
-      <Hero />
-      <SelectedWork />
-      <Services />
-      <About />
-      <Lab />
-      <Contact />
-    </main>
-    <Dock />
-    <Motion />
-    <Analytics />
-  </>
-);
+const App = () => {
+  useReveal();
+  return (
+    <>
+      <Nav />
+      <main>
+        <Hero />
+        <Numbers />
+        <Work />
+        <Services />
+        <Process />
+        <About />
+        <Lab />
+        <Contact />
+      </main>
+      <Footer />
+      <Analytics />
+    </>
+  );
+};
 
 export default App;

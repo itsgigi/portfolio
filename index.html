@@ -13,25 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@1&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap"
     />
-    <script>
-      // Hides unbuilt content before first paint. If the app never takes over, the page shows up anyway.
-      (function () {
-        try {
-          var forced = location.search.indexOf("swarm=1") > -1;
-          var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          var seen = sessionStorage.getItem("swarm-built");
-          if (forced || (!calm && !seen)) {
-            var root = document.documentElement;
-            root.classList.add("sw-on");
-            setTimeout(function () {
-              if (!window.__swarm) root.classList.remove("sw-on");
-            }, 5000);
-          }
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>
