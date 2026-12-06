@@ -99,9 +99,10 @@ const deckMotion = () => {
       scrollTrigger: {
         trigger: zone,
         start: "top top",
-        endTrigger: ".g-stairs",
-        end: "center 55%",
-        scrub: 1,
+        // ends exactly where the intro page lands, so the deal finishes as the page settles
+        endTrigger: ".g-intro",
+        end: () => `top ${(document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0}px`,
+        scrub: 1.4,
         invalidateOnRefresh: true,
       },
     });
@@ -129,10 +130,10 @@ const deckMotion = () => {
           rotation: (i) => (i % 2 ? -2 : 2),
           scale: (i) => stair(i).scale,
           duration: 0.55,
-          ease: "power3.out",
-          stagger: 0.025,
+          ease: "power2.inOut",
+          stagger: 0.04,
         },
-        0.38,
+        0.3,
       )
       .to(cards, { rotation: 0, duration: 0.07 }, ">")
       .to(stairTags, { scale: 1, opacity: 1, duration: 0.08, ease: "back.out(2.4)", stagger: 0.02 }, ">-0.04");
@@ -155,93 +156,96 @@ const deckStatic = () => {
  * One gesture = one page on desktop, like the reference. Pages taller than the screen
  * (the case grid) scroll freely until their edge, then the next gesture moves on.
  */
+/** ScrollTrigger end for "this page has landed under the nav": scrubbed entrances finish exactly at rest. */
+const landed = () => `top ${(document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0}px`;
+
 const pageSnap = () => {
   const root = document.documentElement;
   const enabled = () => window.innerWidth > 900 && window.innerHeight > 620;
   if (!enabled()) return () => {};
   root.classList.add("js-snap");
 
+  /*
+   * Native scrolling stays in charge: the page follows the wheel or trackpad from the first pixel,
+   * so it never feels stiff or swallows a gesture. When the gesture ends, a short glide finishes
+   * the move to the next page in the direction you were going. Pages taller than the screen can be
+   * read freely and only snap at their edges.
+   */
   const navH = () => (document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0;
-  const targets = () => {
-    const tops = $(".g-page").map((el) => Math.round(el.getBoundingClientRect().top + window.scrollY - navH()));
-    tops.push(document.documentElement.scrollHeight - window.innerHeight);
-    return Array.from(new Set(tops.map((t) => Math.max(0, t)))).sort((a, b) => a - b);
-  };
-  const pageEnd = (i: number, list: number[]) => {
-    const pages = $(".g-page");
-    const el = pages[i];
-    if (!el) return list[i];
-    return Math.round(el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
+  type Stop = { top: number; end: number };
+  const stops = (): Stop[] => {
+    const max = root.scrollHeight - window.innerHeight;
+    const list = $(".g-page").map((el) => {
+      const r = el.getBoundingClientRect();
+      const top = Math.max(0, Math.round(r.top + window.scrollY - navH()));
+      const end = Math.max(top, Math.round(r.bottom + window.scrollY - window.innerHeight));
+      return { top: Math.min(top, max), end: Math.min(end, max) };
+    });
+    list.push({ top: max, end: max });
+    return list;
   };
 
-  let animating = false;
-  let lockUntil = 0;
-  let quietTimer = 0;
-  let acc = 0;
+  let tween: gsap.core.Tween | null = null;
+  let gliding = false;
+  let idle = 0;
+  let startY = window.scrollY;
+  let gestureOn = false;
+  let dir: 1 | -1 = 1;
+  let lastY = window.scrollY;
 
-  const go = (y: number) => {
-    animating = true;
-    gsap.to(window, {
-      scrollTo: { y, autoKill: false },
-      duration: 1,
-      ease: "power3.inOut",
-      onComplete: () => {
-        animating = false;
-        lockUntil = performance.now() + 250;
-      },
+  const glide = (y: number) => {
+    const dist = Math.abs(y - window.scrollY);
+    if (dist < 2) return;
+    tween?.kill();
+    gliding = true;
+    tween = gsap.to(window, {
+      scrollTo: { y, autoKill: true },
+      duration: Math.min(0.75, 0.32 + (dist / window.innerHeight) * 0.45),
+      ease: "power2.out",
+      onComplete: () => (gliding = false),
+      onInterrupt: () => (gliding = false),
     });
   };
 
-  const current = (list: number[]) => {
-    const y = window.scrollY + 4;
-    let idx = 0;
-    list.forEach((t, i) => {
-      if (t <= y) idx = i;
-    });
-    return idx;
-  };
-
-  const step = (dir: 1 | -1, list = targets()) => {
-    const i = current(list);
+  const settle = () => {
+    gestureOn = false;
+    if (!enabled() || document.querySelector("dialog[open]")) return;
     const y = window.scrollY;
-    // inside a page taller than the screen: let it scroll to its own edge first
-    const end = pageEnd(i, list);
-    if (dir === 1 && end > list[i] + 8 && y < end - 4) return false;
-    if (dir === -1 && end > list[i] + 8 && y > list[i] + 4) return false;
-    const next = dir === 1 ? list[Math.min(i + 1, list.length - 1)] : y > list[i] + 4 ? list[i] : list[Math.max(i - 1, 0)];
-    if (Math.abs(next - y) > 2) go(next);
-    return true;
+    const moved = y - startY;
+    const list = stops();
+    // free reading inside a tall page
+    if (list.some((s) => s.end - s.top > 8 && y > s.top + 2 && y < s.end - 2)) return;
+    const points = Array.from(new Set(list.flatMap((s) => [s.top, s.end]))).sort((a, b) => a - b);
+    if (points.includes(Math.round(y))) return;
+    const below = points.filter((p) => p < y).pop() ?? 0;
+    const above = points.find((p) => p > y) ?? points[points.length - 1];
+    // a nudge of a few pixels goes back; anything more carries on in the same direction
+    let target: number;
+    if (Math.abs(moved) < 12) target = y - below < above - y ? below : above;
+    else target = dir === 1 ? above : below;
+    glide(target);
+  };
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    const prev = lastY;
+    if (y !== prev) dir = y > prev ? 1 : -1;
+    lastY = y;
+    if (gliding) return;
+    if (!gestureOn) {
+      gestureOn = true;
+      startY = prev;
+    }
+    window.clearTimeout(idle);
+    idle = window.setTimeout(settle, 130);
   };
 
   const onWheel = (e: WheelEvent) => {
-    if (!enabled() || document.querySelector("dialog[open]")) return;
-    const t = e.target as HTMLElement;
-    if (t.closest(".g-chat-log, .g-carousel") || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-    // swallow trackpad momentum: wait for a short silence after each page move
-    window.clearTimeout(quietTimer);
-    quietTimer = window.setTimeout(() => (acc = 0), 160);
-    if (animating || performance.now() < lockUntil) {
-      lockUntil = performance.now() + 160;
-      return;
+    // a new gesture takes over from a glide straight away
+    if (gliding && Math.abs(e.deltaY) > 2) {
+      tween?.kill();
+      gliding = false;
     }
-    const list = targets();
-    const i = current(list);
-    const end = pageEnd(i, list);
-    const tall = end > list[i] + 8;
-    const y = window.scrollY;
-    const dir = e.deltaY > 0 ? 1 : -1;
-    if (tall && ((dir === 1 && y < end - 4) || (dir === -1 && y > list[i] + 4))) {
-      const ny = Math.min(Math.max(y + e.deltaY, list[i]), end);
-      window.scrollTo(0, ny);
-      // reached the edge of a tall page: the next page needs a fresh gesture
-      if (ny === end || ny === list[i]) lockUntil = performance.now() + 220;
-      return;
-    }
-    acc += e.deltaY;
-    if (Math.abs(acc) < 30) return;
-    acc = 0;
-    step(dir, list);
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -249,17 +253,25 @@ const pageSnap = () => {
     const down = ["PageDown", "ArrowDown", " "].includes(e.key) && !e.shiftKey;
     const up = ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
     if (!down && !up) return;
-    if (animating) {
-      e.preventDefault();
-      return;
-    }
-    if (step(down ? 1 : -1)) e.preventDefault();
+    const y = window.scrollY;
+    const list = stops();
+    const inside = list.find((s) => s.end - s.top > 8 && y >= s.top - 2 && y <= s.end + 2);
+    if (inside && ((down && y < inside.end - 2) || (up && y > inside.top + 2))) return; // native scroll inside
+    const points = Array.from(new Set(list.flatMap((s) => [s.top, s.end]))).sort((a, b) => a - b);
+    const target = down ? points.find((p) => p > y + 2) : points.filter((p) => p < y - 2).pop();
+    if (target === undefined) return;
+    e.preventDefault();
+    glide(target);
   };
 
-  window.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("wheel", onWheel, { passive: true });
   window.addEventListener("keydown", onKey);
   return () => {
     root.classList.remove("js-snap");
+    tween?.kill();
+    window.clearTimeout(idle);
+    window.removeEventListener("scroll", onScroll);
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKey);
   };
@@ -301,14 +313,14 @@ export const initMotion = () => {
         scale: 1,
         borderRadius: 28,
         ease: "none",
-        scrollTrigger: { trigger: ".g-about-card", start: "top 100%", end: "top 35%", scrub: 1 },
+        scrollTrigger: { trigger: ".g-about", start: "top 95%", end: landed, scrub: 0.6 },
       },
     );
     gsap.from(".g-about-card img", {
       xPercent: 18,
       opacity: 0,
       ease: "none",
-      scrollTrigger: { trigger: ".g-about-card", start: "top 85%", end: "top 30%", scrub: 1 },
+      scrollTrigger: { trigger: ".g-about", start: "top 75%", end: landed, scrub: 0.6 },
     });
     gsap.from(".g-about-tag", {
       scale: 0,
@@ -329,7 +341,7 @@ export const initMotion = () => {
           opacity: 1,
           ease: "none",
           stagger: 0.1,
-          scrollTrigger: { trigger: stmt, start: "top 80%", end: "bottom 45%", scrub: 0.6 },
+          scrollTrigger: { trigger: ".g-statement", start: "top 85%", end: landed, scrub: 0.6 },
         },
       );
       gsap.from(".g-statement .g-thumb, .g-statement .g-handle, .g-statement .g-emoji", {
@@ -363,7 +375,7 @@ export const initMotion = () => {
       scrollTrigger: { trigger: ".g-folder-sec", start: "top 70%" },
     });
     const folderTl = gsap.timeline({
-      scrollTrigger: { trigger: ".g-folder", start: "top 95%", end: "top 25%", scrub: 1 },
+      scrollTrigger: { trigger: ".g-folder-sec", start: "top 90%", end: landed, scrub: 0.6 },
     });
     folderTl
       .fromTo(".g-folder", { rotationX: 38, y: 140, scale: 0.9 }, { rotationX: 0, y: 0, scale: 1, ease: "power2.out", duration: 1 }, 0)
@@ -431,7 +443,7 @@ export const initMotion = () => {
       duration: 1.1,
       ease: "power3.out",
       stagger: 0.1,
-      scrollTrigger: { trigger: ".g-carousel", start: "top 85%" },
+      scrollTrigger: { trigger: ".g-lab", start: "top 65%" },
     });
 
     /* ---------------------------------------------------------- dock: icons pop with a bounce */
@@ -441,7 +453,7 @@ export const initMotion = () => {
       duration: 0.9,
       ease: "back.out(2.6)",
       stagger: { each: 0.06, from: "center" },
-      scrollTrigger: { trigger: ".g-dock-sec", start: "top 80%" },
+      scrollTrigger: { trigger: ".g-lab", start: "top 35%" },
     });
 
     /* ---------------------------------------------------------- engagement: a stacked deck that fans out */
@@ -464,7 +476,7 @@ export const initMotion = () => {
           duration: 1.3,
           ease: "expo.out",
           stagger: 0.05,
-          scrollTrigger: { trigger: ".g-plans", start: "top 80%" },
+          scrollTrigger: { trigger: ".g-plans-sec", start: "top 60%" },
         },
       );
     }

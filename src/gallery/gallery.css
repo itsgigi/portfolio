@@ -2080,3 +2080,59 @@ html:not(.motion) .g-plan {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------ desktop: every page fits one screen */
+
+@media (min-width: 901px) and (min-height: 621px) {
+  .g-about,
+  .g-lab {
+    height: calc(100svh - var(--nav-h));
+    min-height: 0;
+  }
+  .g-about {
+    padding-block: clamp(16px, 2.5vh, 32px);
+  }
+  .g-about-head {
+    margin-bottom: clamp(12px, 2.2vh, 28px);
+  }
+  .g-about-card {
+    height: auto;
+    flex: 1 1 0;
+    min-height: 220px;
+    max-height: 520px;
+  }
+  .g-logos {
+    flex: none;
+    padding-top: clamp(14px, 2.6vh, 32px);
+  }
+  .g-logo-marquee {
+    margin-top: 10px;
+  }
+  .g-lab {
+    padding-block: clamp(12px, 2.2vh, 28px);
+  }
+  .g-lab-head {
+    margin-bottom: clamp(14px, 2.4vh, 32px);
+  }
+  .g-slide {
+    flex-basis: clamp(200px, min(26vw, (100svh - 560px) * 1.3), 340px);
+  }
+  .g-progress {
+    margin-top: clamp(12px, 2vh, 28px);
+  }
+  .g-dock-sec {
+    padding-top: clamp(14px, 2.6vh, 40px);
+    gap: 10px;
+  }
+  .g-dock li {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .g-dock li:hover,
+  .g-dock li.is-main {
+    width: 64px;
+    height: 64px;
+    margin-top: -12px;
+  }
+}
