@@ -83,7 +83,7 @@ const Chat = () => {
 };
 
 export const Contact = () => (
-  <section id="contact" className="g-contact g-wrap">
+  <section id="contact" className="g-contact g-page g-wrap">
     <div className="g-contact-copy">
       <p className="g-eyebrow g-reveal">Available for contract work</p>
       <h2 className="g-display g-reveal">

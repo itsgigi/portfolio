@@ -1,7 +1,8 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
@@ -37,10 +38,238 @@ const splitWords = (el: HTMLElement) => {
 
 export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const deckMotion = () => {
+  const zone = document.querySelector<HTMLElement>(".g-deck-zone");
+  const fanBox = document.querySelector<HTMLElement>(".g-fan");
+  const cards = $(".g-deck-card");
+  const slots = $(".g-stair-slot");
+  if (!zone || !fanBox || !cards.length || slots.length < cards.length) return;
+  const n = cards.length;
+
+  const rel = (el: HTMLElement) => {
+    const z = zone.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { x: r.left - z.left, y: r.top - z.top, w: r.width, h: r.height };
+  };
+  const W = () => cards[0].offsetWidth;
+  const H = () => cards[0].offsetHeight;
+  const spread = () => (window.innerWidth < 700 ? 0.42 : 1);
+
+  const fan = (i: number) => {
+    const f = rel(fanBox);
+    const k = i - (n - 1) / 2;
+    return { x: f.x + f.w / 2 - W() / 2 + k * 92 * spread(), y: f.y + 16 + Math.abs(k) * 10, rotation: k * 5, scale: 1 };
+  };
+  const folded = (i: number) => {
+    const f = rel(fanBox);
+    return { x: f.x + f.w / 2 - W() / 2 + (i - n / 2) * 4, y: f.y + f.h + 120, rotation: (i - n / 2) * 2.5, scale: 0.82 };
+  };
+  const stair = (i: number) => {
+    const s = rel(slots[i]);
+    return { x: s.x + s.w / 2 - W() / 2, y: s.y + s.h / 2 - H() / 2, rotation: 0, scale: s.w / W() };
+  };
+
+  const tags = $(".g-fan .g-handle");
+  const stairTags = $(".g-stair-tag");
+  const heroWords = splitWords(document.querySelector(".g-hero .g-display") as HTMLElement);
+
+  // start: everything below the fan, hidden
+  gsap.set(cards, {
+    x: (i) => folded(i).x,
+    y: (i) => fan(i).y + 240,
+    rotation: 0,
+    scale: 0.86,
+    opacity: 0,
+  });
+  gsap.set(tags, { scale: 0, opacity: 0 });
+  gsap.set(stairTags, { scale: 0, opacity: 0 });
+
+  const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
+  intro
+    .from(heroWords, { opacity: 0.08, filter: "blur(12px)", yPercent: 40, duration: 1.1, stagger: 0.08 })
+    .to(cards[n - 1], { x: fan(n - 1).x * 0 + folded(n - 1).x, y: fan(0).y, scale: 1, opacity: 1, rotation: 6, duration: 1 }, 0.35)
+    .to(cards, { y: (i) => fan(i).y, x: (i) => folded(i).x, scale: 1, opacity: 1, rotation: 0, duration: 0.6, stagger: { each: 0.03, from: "end" } }, 0.9)
+    .to(cards, { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, duration: 1.4 }, 1.35)
+    .to(tags, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(2.4)", stagger: 0.15 }, 1.9)
+    .from(".g-hero-sub, .g-hero-actions", { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.8);
+
+  intro.add(() => {
+    // scrubbed travel: fan folds into a deck, sinks, then deals itself onto the staircase
+    const travel = gsap.timeline({
+      scrollTrigger: {
+        trigger: zone,
+        start: "top top",
+        endTrigger: ".g-stairs",
+        end: "center 55%",
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    travel
+      .fromTo(
+        cards,
+        { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, scale: 1 },
+        {
+          x: (i) => folded(i).x,
+          y: (i) => folded(i).y,
+          rotation: (i) => folded(i).rotation,
+          scale: (i) => folded(i).scale,
+          duration: 0.35,
+          ease: "power2.inOut",
+          immediateRender: false,
+        },
+      )
+      .to(tags, { scale: 0.5, opacity: 0, duration: 0.15 }, 0)
+      .to(".g-hero .g-display", { y: -60, opacity: 0.25, duration: 0.35, ease: "none" }, 0)
+      .to(
+        cards,
+        {
+          x: (i) => stair(i).x,
+          y: (i) => stair(i).y,
+          rotation: (i) => (i % 2 ? -2 : 2),
+          scale: (i) => stair(i).scale,
+          duration: 0.55,
+          ease: "power3.out",
+          stagger: 0.025,
+        },
+        0.38,
+      )
+      .to(cards, { rotation: 0, duration: 0.07 }, ">")
+      .to(stairTags, { scale: 1, opacity: 1, duration: 0.08, ease: "back.out(2.4)", stagger: 0.02 }, ">-0.04");
+  });
+
+  const onResize = () => {
+    if (!intro.isActive()) return;
+    intro.progress(1);
+  };
+  window.addEventListener("resize", onResize);
+};
+
+/** With reduced motion the deck simply sits in the fan; the staircase shows its own static images. */
+const deckStatic = () => {
+  const cards = $(".g-deck-card");
+  cards.forEach((c) => (c.style.display = "none"));
+};
+
+/**
+ * One gesture = one page on desktop, like the reference. Pages taller than the screen
+ * (the case grid) scroll freely until their edge, then the next gesture moves on.
+ */
+const pageSnap = () => {
+  const root = document.documentElement;
+  const enabled = () => window.innerWidth > 900 && window.innerHeight > 620;
+  if (!enabled()) return () => {};
+  root.classList.add("js-snap");
+
+  const navH = () => (document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0;
+  const targets = () => {
+    const tops = $(".g-page").map((el) => Math.round(el.getBoundingClientRect().top + window.scrollY - navH()));
+    tops.push(document.documentElement.scrollHeight - window.innerHeight);
+    return Array.from(new Set(tops.map((t) => Math.max(0, t)))).sort((a, b) => a - b);
+  };
+  const pageEnd = (i: number, list: number[]) => {
+    const pages = $(".g-page");
+    const el = pages[i];
+    if (!el) return list[i];
+    return Math.round(el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
+  };
+
+  let animating = false;
+  let lockUntil = 0;
+  let quietTimer = 0;
+  let acc = 0;
+
+  const go = (y: number) => {
+    animating = true;
+    gsap.to(window, {
+      scrollTo: { y, autoKill: false },
+      duration: 1,
+      ease: "power3.inOut",
+      onComplete: () => {
+        animating = false;
+        lockUntil = performance.now() + 250;
+      },
+    });
+  };
+
+  const current = (list: number[]) => {
+    const y = window.scrollY + 4;
+    let idx = 0;
+    list.forEach((t, i) => {
+      if (t <= y) idx = i;
+    });
+    return idx;
+  };
+
+  const step = (dir: 1 | -1, list = targets()) => {
+    const i = current(list);
+    const y = window.scrollY;
+    // inside a page taller than the screen: let it scroll to its own edge first
+    const end = pageEnd(i, list);
+    if (dir === 1 && end > list[i] + 8 && y < end - 4) return false;
+    if (dir === -1 && end > list[i] + 8 && y > list[i] + 4) return false;
+    const next = dir === 1 ? list[Math.min(i + 1, list.length - 1)] : y > list[i] + 4 ? list[i] : list[Math.max(i - 1, 0)];
+    if (Math.abs(next - y) > 2) go(next);
+    return true;
+  };
+
+  const onWheel = (e: WheelEvent) => {
+    if (!enabled() || document.querySelector("dialog[open]")) return;
+    const t = e.target as HTMLElement;
+    if (t.closest(".g-chat-log, .g-carousel") || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    // swallow trackpad momentum: wait for a short silence after each page move
+    window.clearTimeout(quietTimer);
+    quietTimer = window.setTimeout(() => (acc = 0), 160);
+    if (animating || performance.now() < lockUntil) {
+      lockUntil = performance.now() + 160;
+      return;
+    }
+    const list = targets();
+    const i = current(list);
+    const end = pageEnd(i, list);
+    const tall = end > list[i] + 8;
+    const y = window.scrollY;
+    const dir = e.deltaY > 0 ? 1 : -1;
+    if (tall && ((dir === 1 && y < end - 4) || (dir === -1 && y > list[i] + 4))) {
+      const ny = Math.min(Math.max(y + e.deltaY, list[i]), end);
+      window.scrollTo(0, ny);
+      // reached the edge of a tall page: the next page needs a fresh gesture
+      if (ny === end || ny === list[i]) lockUntil = performance.now() + 220;
+      return;
+    }
+    acc += e.deltaY;
+    if (Math.abs(acc) < 30) return;
+    acc = 0;
+    step(dir, list);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (!enabled() || (e.target as HTMLElement).closest("input, textarea, dialog")) return;
+    const down = ["PageDown", "ArrowDown", " "].includes(e.key) && !e.shiftKey;
+    const up = ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
+    if (!down && !up) return;
+    if (animating) {
+      e.preventDefault();
+      return;
+    }
+    if (step(down ? 1 : -1)) e.preventDefault();
+  };
+
+  window.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("keydown", onKey);
+  return () => {
+    root.classList.remove("js-snap");
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("keydown", onKey);
+  };
+};
+
 export const initMotion = () => {
   const root = document.documentElement;
   if (prefersReducedMotion()) {
     root.classList.remove("motion");
+    deckStatic();
     return () => {};
   }
 
@@ -60,63 +289,8 @@ export const initMotion = () => {
       });
     });
 
-    /* ---------------------------------------------------------- hero intro */
-    const fan = $(".g-fan-card");
-    const heroWords = splitWords(document.querySelector(".g-hero .g-display") as HTMLElement);
-    const tags = $(".g-fan .g-handle");
-    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-    gsap.set(fan, { x: 0, y: 220, rotation: 0, scale: 0.86, opacity: 0 });
-    gsap.set(tags, { scale: 0, opacity: 0 });
-    tl.from(heroWords, { opacity: 0.08, filter: "blur(12px)", yPercent: 40, duration: 1.1, stagger: 0.08 })
-      .to(fan[fan.length - 1], { y: 0, scale: 1, opacity: 1, rotation: 6, duration: 1 }, 0.35)
-      .to(fan, { y: 0, scale: 1, opacity: 1, rotation: 0, duration: 0.6, stagger: { each: 0.03, from: "end" } }, 0.9)
-      .to(
-        fan,
-        {
-          x: (_, el: HTMLElement) => Number(el.dataset.x) * (window.innerWidth < 700 ? 0.42 : 1),
-          y: (_, el: HTMLElement) => Number(el.dataset.y),
-          rotation: (_, el: HTMLElement) => Number(el.dataset.r),
-          duration: 1.4,
-        },
-        1.35,
-      )
-      .to(tags, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(2.4)", stagger: 0.15 }, 1.9)
-      .from(".g-hero-sub, .g-hero .g-actions", { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.8);
-
-    /* on scroll the fan folds back into a deck that sinks toward the next section */
-    tl.add(() => {
-      gsap
-        .timeline({
-          scrollTrigger: { trigger: ".g-hero", start: "top top", end: "bottom top", scrub: 0.8 },
-        })
-        .to(fan, { x: 0, rotation: (i) => (i - fan.length / 2) * 1.5, y: 260, scale: 0.72, ease: "none" }, 0)
-        .to(tags, { opacity: 0, scale: 0.6, ease: "none" }, 0)
-        .to(".g-hero .g-display", { y: -80, opacity: 0.2, ease: "none" }, 0);
-    });
-
-    /* ---------------------------------------------------------- intro: deck lands and spreads into a staircase */
-    const stairs = $(".g-stair");
-    if (stairs.length) {
-      const first = stairs[0];
-      gsap.fromTo(
-        stairs,
-        {
-          x: (_, el: HTMLElement) => first.offsetLeft - el.offsetLeft,
-          y: (_, el: HTMLElement) => first.offsetTop - el.offsetTop - 120,
-          rotation: (i) => (i % 2 ? -6 : 6),
-          opacity: 0,
-        },
-        {
-          x: 0,
-          y: 0,
-          rotation: 0,
-          opacity: 1,
-          ease: "power3.out",
-          stagger: 0.06,
-          scrollTrigger: { trigger: ".g-stairs", start: "top 90%", end: "top 35%", scrub: 1 },
-        },
-      );
-    }
+    /* ---------------------------------------------------------- shared deck: hero fan -> folded deck -> intro staircase */
+    deckMotion();
 
     /* ---------------------------------------------------------- about: card rises and grows */
     gsap.fromTo(
@@ -176,7 +350,7 @@ export const initMotion = () => {
       });
     }
 
-    /* ---------------------------------------------------------- folder: icons fly in, thumbnails rise */
+    /* ---------------------------------------------------------- folder: lies flat, stands up, papers file in */
     gsap.from(".g-orbit li", {
       x: () => gsap.utils.random(-260, 260),
       y: () => gsap.utils.random(-220, 120),
@@ -188,23 +362,24 @@ export const initMotion = () => {
       stagger: 0.07,
       scrollTrigger: { trigger: ".g-folder-sec", start: "top 70%" },
     });
-    gsap.from(".g-folder", {
-      y: 120,
-      rotation: 3,
-      opacity: 0,
-      duration: 1.2,
-      ease: "expo.out",
-      scrollTrigger: { trigger: ".g-folder", start: "top 85%" },
+    const folderTl = gsap.timeline({
+      scrollTrigger: { trigger: ".g-folder", start: "top 95%", end: "top 25%", scrub: 1 },
     });
-    gsap.from(".g-folder-grid li", {
-      y: 60,
-      opacity: 0,
-      filter: "blur(8px)",
-      duration: 0.9,
-      ease: "power3.out",
-      stagger: 0.07,
-      scrollTrigger: { trigger: ".g-folder-grid", start: "top 85%" },
-    });
+    folderTl
+      .fromTo(".g-folder", { rotationX: 38, y: 140, scale: 0.9 }, { rotationX: 0, y: 0, scale: 1, ease: "power2.out", duration: 1 }, 0)
+      .fromTo(".g-sheet.is-back", { y: 80 }, { y: 0, ease: "power2.out", duration: 0.8 }, 0.15)
+      .fromTo(
+        ".g-sheet.is-front .g-paper",
+        {
+          x: (i) => (1 - (i % 3)) * 120,
+          y: (i) => 260 - Math.floor(i / 3) * 80,
+          rotation: () => gsap.utils.random(-14, 14),
+          scale: 0.7,
+          opacity: 0,
+        },
+        { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: "power3.out", duration: 0.7, stagger: 0.07 },
+        0.35,
+      );
 
     /* ---------------------------------------------------------- bento: staggered rise + column parallax */
     $(".g-bcard").forEach((card, i) => {
@@ -311,9 +486,9 @@ export const initMotion = () => {
     });
 
     /* ---------------------------------------------------------- generic reveals for everything else */
-    const generic = ".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-stair):not(.g-folder):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)";
+    const generic = ".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)";
     gsap.set(generic, { y: 40, opacity: 0 });
-    ScrollTrigger.batch(".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-stair):not(.g-folder):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)", {
+    ScrollTrigger.batch(".g-reveal:not(.g-display):not(.g-h1):not(.g-h2):not(.g-h3):not(.g-about-card):not(.g-statement-text):not(.g-plan):not(.g-bcard)", {
       start: "top 92%",
       onEnter: (batch) =>
         gsap.to(batch, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.08, overwrite: true }),
@@ -321,11 +496,13 @@ export const initMotion = () => {
   });
 
   root.classList.add("motion-ready");
+  const stopSnap = pageSnap();
   const refresh = () => ScrollTrigger.refresh();
   window.addEventListener("load", refresh);
 
   return () => {
     window.removeEventListener("load", refresh);
+    stopSnap();
     ctx.revert();
   };
 };

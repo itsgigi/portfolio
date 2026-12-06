@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { About, Hero, Intro, Logos, Nav, Statement } from "./gallery/Top";
-import { Cases, Dock, Duo, Engagement, Folder, Lab, Marquee, Numbers } from "./gallery/Middle";
+import { About, DeckZone, Nav, Statement } from "./gallery/Top";
+import { Cases, Engagement, Finale, Folder, Lab, Numbers } from "./gallery/Middle";
 import { Contact, Footer } from "./gallery/Bottom";
 import { initMotion } from "./gallery/motion";
 
@@ -11,19 +11,15 @@ const App = () => {
     <>
       <Nav />
       <main>
-        <Hero />
-        <Intro />
+        <DeckZone />
         <About />
-        <Logos />
         <Statement />
         <Folder />
         <Cases />
         <Numbers />
         <Lab />
-        <Dock />
         <Engagement />
-        <Marquee />
-        <Duo />
+        <Finale />
         <Contact />
       </main>
       <Footer />

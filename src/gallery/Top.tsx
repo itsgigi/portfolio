@@ -47,46 +47,33 @@ export const Nav = () => (
   </header>
 );
 
-const FAN = [
-  "/img/shot-roma.jpg",
-  "/img/event2.jpg",
-  "/img/shot-rado.jpg",
-  "/img/shot-alessia.jpg",
-  "/img/event5.jpg",
-  "/img/shot-mustang.jpg",
-  "/img/shot-viewsource.jpg",
+/** One deck of cards shared by the hero (fan) and the intro (staircase). */
+export const DECK = [
+  { src: "/img/shot-scafati.jpg", tag: "@scafati", tone: "red" },
+  { src: "/img/event2.jpg" },
+  { src: "/img/shot-rado.jpg" },
+  { src: "/img/shot-alessia.jpg", tag: "@alessiasflat", tone: "blue" },
+  { src: "/img/event5.jpg" },
+  { src: "/img/shot-mustang.jpg" },
+  { src: "/img/shot-viewsource.jpg", tag: "@viewsource", tone: "dark" },
 ];
 
-export const Hero = () => (
-  <section id="top" className="g-hero">
-    <h1 className="g-display g-reveal">
+const Hero = () => (
+  <section id="top" className="g-hero g-page">
+    <h1 className="g-display">
       A developer who ships
       <br />
       <span className="g-gray">what moves the business.</span>
     </h1>
+    {/* the cards are drawn by the shared deck; this box only marks where the fan sits */}
     <div className="g-fan" aria-hidden="true">
       <span className="g-handle g-handle--blue g-fan-tag-a">@alessiasflat</span>
       <span className="g-handle g-handle--green g-fan-tag-b">@nightsofmilan</span>
-      {FAN.map((src, i) => {
-        const k = i - (FAN.length - 1) / 2;
-        return (
-          <figure
-            key={src}
-            className="g-fan-card"
-            data-x={k * 92}
-            data-y={Math.abs(k) * 10}
-            data-r={k * 5}
-            style={v({ "--x": `${k * 92}px`, "--y": `${Math.abs(k) * 10}px`, "--r": `${k * 5}deg`, zIndex: 10 + i })}
-          >
-            <img src={src} alt="" width={640} height={800} />
-          </figure>
-        );
-      })}
     </div>
-    <p className="g-hero-sub g-reveal">
+    <p className="g-hero-sub">
       Software engineer in Milan. React, Next.js and AI, from business requirements to production.
     </p>
-    <div className="g-actions g-reveal">
+    <div className="g-actions g-hero-actions">
       <a className="g-btn g-btn--dark" href="#contact" onClick={() => track("hero_contact_click")}>
         Work with me
       </a>
@@ -97,19 +84,11 @@ export const Hero = () => (
   </section>
 );
 
-const STAIRS = [
-  { src: "/img/shot-scafati.jpg", tag: "@scafati", tone: "red" },
-  { src: "/img/event1.jpg" },
-  { src: "/img/shot-viewsource.jpg", tag: "@viewsource", tone: "dark" },
-  { src: "/img/shot-alessia.jpg" },
-  { src: "/img/event6.jpg" },
-];
-
-export const Intro = () => (
-  <section className="g-intro g-wrap">
+const Intro = () => (
+  <section className="g-intro g-page g-wrap">
     <div className="g-intro-copy">
       <p className="g-eyebrow g-reveal">Contract engineering</p>
-      <h2 className="g-h1 g-reveal">
+      <h2 className="g-h1">
         Discover, build,
         <br />
         <span className="g-accent">&amp; ship products</span>
@@ -129,19 +108,35 @@ export const Intro = () => (
         </a>
       </div>
     </div>
+    {/* slots where the shared deck lands; their images only show when motion is off */}
     <div className="g-stairs" aria-hidden="true">
-      {STAIRS.map((s, i) => (
-        <figure key={s.src} className="g-stair g-reveal" style={v({ "--i": i })}>
-          {s.tag && <span className={`g-handle g-handle--${s.tone}`}>{s.tag}</span>}
-          <img src={s.src} alt="" width={640} height={800} loading="lazy" />
-        </figure>
+      {DECK.map((d, i) => (
+        <div key={d.src} className="g-stair-slot" style={v({ "--i": i })}>
+          {d.tag && <span className={`g-handle g-handle--${d.tone} g-stair-tag`}>{d.tag}</span>}
+          <img className="g-stair-fallback" src={d.src} alt="" width={640} height={800} loading="lazy" />
+        </div>
       ))}
     </div>
   </section>
 );
 
+/** Hero + intro share one positioning context so the same cards can travel between them. */
+export const DeckZone = () => (
+  <div className="g-deck-zone">
+    <Hero />
+    <Intro />
+    <div className="g-deck" aria-hidden="true">
+      {DECK.map((d, i) => (
+        <figure key={d.src} className="g-deck-card" style={{ zIndex: 10 + i }}>
+          <img src={d.src} alt="" width={640} height={800} />
+        </figure>
+      ))}
+    </div>
+  </div>
+);
+
 export const About = () => (
-  <section id="about" className="g-about g-wrap">
+  <section id="about" className="g-about g-page g-wrap">
     <p className="g-eyebrow g-reveal">About · Luigi Di Loreto</p>
     <div className="g-about-head">
       <h2 className="g-h1 g-reveal">
@@ -183,13 +178,14 @@ export const About = () => (
         </div>
       </div>
     </div>
+    <Logos />
   </section>
 );
 
 const BRANDS = ["Joivy", "H14", "Piksel", "Hotel Olimpia", "Nights of Milan", "Alessia's Flat", "Days of Milan"];
 
-export const Logos = () => (
-  <section className="g-logos g-wrap">
+const Logos = () => (
+  <div className="g-logos">
     <h2 className="g-h3 g-reveal">
       Worked with <span className="g-gray">the best.</span>
     </h2>
@@ -203,11 +199,11 @@ export const Logos = () => (
         ))}
       </ul>
     </div>
-  </section>
+  </div>
 );
 
 export const Statement = () => (
-  <section className="g-statement g-wrap">
+  <section className="g-statement g-page g-wrap">
     <p className="g-statement-text g-reveal">
       Whether you're a startup{" "}
       <span className="g-thumb">

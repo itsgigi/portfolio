@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import gsap from "gsap";
 import { track } from "@vercel/analytics";
 import { caseStudies, mobileProjects, showcaseProjects } from "../data/projects";
 import type { Project } from "../utils/types";
@@ -68,21 +69,30 @@ export const CaseDialog = ({ project, onClose }: { project: Project | null; onCl
   );
 };
 
-/* ------------------------------------------------------------ folder tabs */
+/* ------------------------------------------------------------ folder */
 
-const TABS = {
-  client: [
-    { name: "Alessia's Flat", src: "/img/shot-alessia.jpg" },
-    { name: "Alessandro Scafati", src: "/img/shot-scafati.jpg" },
-    { name: "Days of Milan", src: "/img/domapp.jpg" },
-    { name: "Nights of Milan", src: "/img/event4.jpg" },
-    { name: "StreetFrames", src: "/img/sf_screen.jpg" },
-    { name: "Events", src: "/img/event1.jpg" },
-  ],
-  lab: showcaseProjects.map((p) => ({ name: p.name, src: p.image ?? "" })).concat([
-    { name: "Viewsource", src: "/img/shot-viewsource.jpg" },
-    { name: "Nights photos", src: "/img/event6.jpg" },
-  ]),
+type Paper = { name: string; src: string };
+
+const SHEETS: Record<"client" | "lab", { label: string; papers: Paper[] }> = {
+  client: {
+    label: "Client work",
+    papers: [
+      { name: "Alessia's Flat", src: "/img/shot-alessia.jpg" },
+      { name: "Alessandro Scafati", src: "/img/shot-scafati.jpg" },
+      { name: "Days of Milan", src: "/img/domapp.jpg" },
+      { name: "Nights of Milan", src: "/img/event4.jpg" },
+      { name: "StreetFrames", src: "/img/sf_screen.jpg" },
+      { name: "Events", src: "/img/event1.jpg" },
+    ],
+  },
+  lab: {
+    label: "Lab",
+    papers: [
+      ...showcaseProjects.map((p) => ({ name: p.name, src: p.image ?? "" })),
+      { name: "Event photos", src: "/img/event6.jpg" },
+      { name: "Community", src: "/img/event3.jpg" },
+    ],
+  },
 };
 
 const TOOLS = [
@@ -95,14 +105,29 @@ const TOOLS = [
 ];
 
 export const Folder = () => {
-  const [tab, setTab] = useState<"client" | "lab">("client");
+  const [front, setFront] = useState<"client" | "lab">("client");
+  const first = useRef(true);
+
+  // papers of the sheet that comes to the front slide in one by one
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    gsap.fromTo(
+      `.g-sheet--${front} .g-paper`,
+      { y: 60, opacity: 0, rotation: () => gsap.utils.random(-8, 8) },
+      { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "power3.out", stagger: 0.05, delay: 0.15 },
+    );
+  }, [front]);
+
   return (
-    <section className="g-folder-sec g-wrap">
+    <section className="g-folder-sec g-page g-wrap">
       <div className="g-folder-copy">
         <span className="g-chip-icon g-reveal" aria-hidden="true">
           ◉
         </span>
-        <h2 className="g-h2 g-reveal">
+        <h2 className="g-h2">
           Two sides
           <br />
           of my work.
@@ -122,28 +147,40 @@ export const Folder = () => {
           ))}
         </ul>
       </div>
-      <div className="g-folder g-reveal">
-        <div className="g-folder-back">
-          <button type="button" className={tab === "lab" ? "is-on" : ""} onClick={() => setTab("lab")}>
-            Lab
-          </button>
-          <a className="g-btn g-btn--white g-btn--xs" href="#lab">
-            ● Explore
-          </a>
-        </div>
-        <div className="g-folder-front">
-          <button type="button" className={tab === "client" ? "g-folder-tab is-on" : "g-folder-tab"} onClick={() => setTab("client")}>
-            Client work
-          </button>
-          <ul className="g-folder-grid">
-            {TABS[tab].slice(0, 6).map((item) => (
-              <li key={item.name + item.src}>
-                <img src={item.src} alt={item.name} width={400} height={500} loading="lazy" />
-                <span>{item.name}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+
+      <div className="g-folder">
+        {(["lab", "client"] as const).map((key) => {
+          const sheet = SHEETS[key];
+          const isFront = front === key;
+          return (
+            <div key={key} className={`g-sheet g-sheet--${key} ${isFront ? "is-front" : "is-back"}`}>
+              <button
+                type="button"
+                className="g-sheet-tab"
+                aria-pressed={isFront}
+                onClick={() => {
+                  setFront(key);
+                  track("folder_tab", { tab: key });
+                }}
+              >
+                {sheet.label}
+              </button>
+              {key === "lab" && isFront && (
+                <a className="g-sheet-explore" href="#lab">
+                  ● Explore
+                </a>
+              )}
+              <ul className="g-sheet-body" aria-hidden={!isFront}>
+                {sheet.papers.slice(0, 6).map((p) => (
+                  <li key={p.name + p.src} className="g-paper">
+                    <img src={p.src} alt={p.name} width={400} height={500} loading="lazy" />
+                    <span>{p.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -160,7 +197,7 @@ export const Cases = () => {
   };
 
   return (
-    <section id="work" className="g-cases g-wrap">
+    <section id="work" className="g-cases g-page g-wrap">
       <header className="g-sec-head">
         <p className="g-eyebrow g-reveal">Selected work</p>
         <h2 className="g-h1 g-reveal">
@@ -252,7 +289,7 @@ const NUMS = [
 ];
 
 export const Numbers = () => (
-  <section id="numbers" className="g-numbers">
+  <section id="numbers" className="g-numbers g-page">
     <ul className="g-scatter" aria-hidden="true">
       {NUMS.map((t, i) => (
         <li
@@ -303,7 +340,7 @@ export const Lab = () => {
   const move = (dir: number) => track_.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
 
   return (
-    <section id="lab" className="g-lab">
+    <section id="lab" className="g-lab g-page">
       <div className="g-wrap g-lab-head">
         <div>
           <p className="g-eyebrow g-reveal">Lab · experiments</p>
@@ -349,6 +386,7 @@ export const Lab = () => {
           <i style={{ transform: `translateX(${progress * 300}%)` }} />
         </div>
       </div>
+      <Dock />
       <CaseDialog project={open} onClose={() => setOpen(null)} />
     </section>
   );
@@ -366,8 +404,8 @@ const DOCK = [
   { label: "Q", name: "Qdrant" },
 ];
 
-export const Dock = () => (
-  <section className="g-dock-sec">
+const Dock = () => (
+  <div className="g-dock-sec">
     <p className="g-small g-reveal">The stack I work with every day</p>
     <ul className="g-dock">
       {DOCK.map((d) => (
@@ -376,7 +414,7 @@ export const Dock = () => (
         </li>
       ))}
     </ul>
-  </section>
+  </div>
 );
 
 /* ------------------------------------------------------------ engagement */
@@ -388,7 +426,7 @@ const PLANS = [
 ];
 
 export const Engagement = () => (
-  <section id="engagement" className="g-plans-sec g-wrap">
+  <section id="engagement" className="g-plans-sec g-page g-wrap">
     <div className="g-plans-copy">
       <span className="g-chip-icon g-reveal" aria-hidden="true">
         ◐
@@ -431,7 +469,7 @@ const BAND = [
 ];
 const BAND_IMG = ["/img/event1.jpg", "/img/shot-rado.jpg", "/img/event5.jpg", "/img/shot-roma.jpg", "/img/event3.jpg", "/img/shot-mustang.jpg"];
 
-export const Marquee = () => {
+const Marquee = () => {
   const row = BAND.map((t, i) => (
     <span key={t} className="g-band-item">
       <img src={BAND_IMG[i]} alt="" width={44} height={44} loading="lazy" />
@@ -440,7 +478,7 @@ export const Marquee = () => {
     </span>
   ));
   return (
-    <section className="g-band-wrap" aria-label="Results">
+    <div className="g-band-wrap" aria-label="Results">
       <div className="g-band">
         <div className="g-band-track">
           {row}
@@ -452,14 +490,14 @@ export const Marquee = () => {
           ))}
         </ul>
       </div>
-    </section>
+    </div>
   );
 };
 
 /* ------------------------------------------------------------ duo cards */
 
-export const Duo = () => (
-  <section className="g-duo g-wrap">
+const Duo = () => (
+  <div className="g-duo g-wrap">
     <article className="g-duo-card g-duo-card--pink g-reveal">
       <img src="/img/event4.jpg" alt="" width={800} height={1000} loading="lazy" />
       <div className="g-duo-text">
@@ -495,5 +533,13 @@ export const Duo = () => (
         </a>
       </div>
     </article>
+  </div>
+);
+
+/** The lime band and the two big cards share one snap page. */
+export const Finale = () => (
+  <section className="g-finale g-page">
+    <Marquee />
+    <Duo />
   </section>
 );

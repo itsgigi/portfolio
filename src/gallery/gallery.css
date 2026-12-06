@@ -29,7 +29,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  overflow-x: clip;
 }
 
 body {
@@ -316,41 +316,45 @@ button {
   will-change: transform, opacity, filter;
 }
 
-/* ------------------------------------------------------------ scroll snap */
+/* ------------------------------------------------------------ scroll snap: one screen per page */
+
+:root {
+  --nav-h: 64px;
+}
 
 html {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--nav-h);
 }
 
-.g-hero,
-.g-intro,
-.g-about,
-.g-statement,
-.g-folder-sec,
-.g-cases,
-.g-numbers,
-.g-lab,
-.g-dock-sec,
-.g-plans-sec,
-.g-band-wrap,
-.g-duo,
-.g-contact {
+.g-page {
+  min-height: calc(100svh - var(--nav-h));
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
-.g-hero,
-.g-intro,
-.g-statement,
-.g-folder-sec,
-.g-numbers,
-.g-plans-sec,
-.g-contact {
-  min-height: calc(100svh - 64px);
+.g-footer {
+  scroll-snap-align: end;
 }
 
-.g-statement {
-  display: grid;
-  align-content: center;
+/* pages taller than the screen (the case grid) can still be read: the browser lets you scroll inside them */
+.g-cases.g-page {
+  scroll-snap-stop: normal;
+}
+
+/* on desktop motion.ts moves one page per gesture, so native snapping steps aside */
+html.js-snap {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+@media (max-width: 900px), (max-height: 620px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  .g-page {
+    scroll-snap-stop: normal;
+  }
 }
 
 /* ------------------------------------------------------------ nav */
@@ -363,7 +367,8 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 14px clamp(20px, 3vw, 40px);
+  height: var(--nav-h);
+  padding: 0 clamp(20px, 3vw, 40px);
   background: rgba(243, 243, 242, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -456,62 +461,73 @@ html {
   }
 }
 
-/* ------------------------------------------------------------ hero */
+/* ------------------------------------------------------------ hero + intro share one deck */
+
+.g-deck-zone {
+  position: relative;
+  overflow-x: clip;
+}
+
+.g-deck {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.g-deck-card {
+  --w: clamp(130px, 14vw, 196px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ddd;
+  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+}
+
+.motion .g-deck-card {
+  opacity: 0;
+}
+
+.g-deck-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 .g-hero {
   display: grid;
   justify-items: center;
   align-content: center;
   text-align: center;
-  padding: clamp(56px, 8vw, 104px) 24px clamp(64px, 8vw, 112px);
-  overflow: hidden;
+  padding: 24px;
 }
 
 .g-fan {
   position: relative;
   width: min(1000px, 100%);
-  height: clamp(220px, 27vw, 340px);
-  margin: clamp(28px, 3vw, 44px) 0 clamp(24px, 3vw, 36px);
+  height: clamp(230px, 26vw, 320px);
+  margin: clamp(20px, 3vw, 40px) 0 clamp(16px, 2vw, 28px);
 }
 
-.g-fan-card {
-  --w: clamp(130px, 15vw, 200px);
-  position: absolute;
-  left: calc(50% - var(--w) / 2);
-  top: 6%;
-  width: var(--w);
-  aspect-ratio: 4 / 5;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #ddd;
-  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.5);
-  transform: translateX(calc(var(--x) * var(--k, 1))) translateY(var(--y)) rotate(var(--r));
-  transition: translate 0.5s var(--ease);
-}
-
-.motion .g-fan-card {
-  opacity: 0;
-}
-
-.g-fan-card:hover {
-  translate: 0 -16px;
-}
-
-.g-fan-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.g-fan .g-handle {
+  z-index: 40;
 }
 
 .g-fan-tag-a {
   left: 14%;
-  top: -4%;
+  top: -6%;
   transform: rotate(-6deg);
 }
 
 .g-fan-tag-b {
   right: 12%;
-  top: -10%;
+  top: -12%;
   transform: rotate(5deg);
 }
 
@@ -522,26 +538,11 @@ html {
   margin-bottom: 22px;
 }
 
-@media (max-width: 700px) {
-  .g-fan-card {
-    --k: 0.42;
-  }
-  .g-fan-tag-a {
-    left: 0;
-  }
-  .g-fan-tag-b {
-    right: 0;
-  }
-}
-
-/* ------------------------------------------------------------ intro (stairs) */
-
 .g-intro {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
   align-items: center;
   gap: 40px;
-  padding-block: clamp(64px, 8vw, 120px);
 }
 
 .g-intro-copy {
@@ -556,54 +557,63 @@ html {
 
 .g-stairs {
   position: relative;
-  height: clamp(380px, 38vw, 520px);
+  height: clamp(380px, 40vw, 540px);
 }
 
-.g-stair {
-  --w: clamp(150px, 15vw, 220px);
+.g-stair-slot {
+  --w: clamp(150px, 14vw, 210px);
   position: absolute;
-  left: calc(var(--i) * 17%);
-  top: calc(var(--i) * 11%);
+  left: calc(var(--i) * 13.5%);
+  top: calc(var(--i) * 8.5%);
   width: var(--w);
   aspect-ratio: 4 / 5;
-  border-radius: 18px;
-  box-shadow: var(--shadow);
   z-index: calc(10 + var(--i));
 }
 
-.g-stair img {
+.g-stair-fallback {
+  display: none;
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 18px;
+  box-shadow: var(--shadow);
 }
 
-.g-stair .g-handle {
-  top: -24px;
-  right: -14px;
+html:not(.motion) .g-stair-fallback {
+  display: block;
+}
+
+.g-stair-tag {
+  top: -26px;
+  right: -16px;
+  z-index: 50 !important;
   transform: rotate(4deg);
 }
 
 @media (max-width: 900px) {
   .g-intro {
     grid-template-columns: 1fr;
+    padding-block: 32px;
   }
-  .g-stair {
-    --w: clamp(120px, 34vw, 200px);
-    left: calc(var(--i) * 12%);
-    top: calc(var(--i) * 9%);
+  .g-stair-slot {
+    --w: clamp(110px, 30vw, 180px);
+    left: calc(var(--i) * 11%);
+    top: calc(var(--i) * 8%);
   }
 }
 
 /* ------------------------------------------------------------ about */
 
 .g-about {
-  padding-block: clamp(40px, 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(20px, 3vh, 40px);
 }
 
 .g-about-head {
   position: relative;
-  margin-bottom: clamp(28px, 4vw, 48px);
+  margin-bottom: clamp(18px, 3vh, 36px);
 }
 
 .g-about-tag {
@@ -615,7 +625,7 @@ html {
 .g-about-card {
   position: relative;
   display: grid;
-  min-height: clamp(380px, 46vw, 620px);
+  height: clamp(300px, 48svh, 560px);
   border-radius: 28px;
   overflow: hidden;
   background: linear-gradient(120deg, #ff6a2b, #ff4d1a 60%, #ff8a3d);
@@ -690,7 +700,7 @@ html {
 /* ------------------------------------------------------------ logos */
 
 .g-logos {
-  padding-block: clamp(48px, 6vw, 88px);
+  padding-top: clamp(24px, 4vh, 48px);
 }
 
 .g-logos .g-small {
@@ -698,7 +708,7 @@ html {
 }
 
 .g-logo-marquee {
-  margin-top: 36px;
+  margin-top: 20px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -727,7 +737,8 @@ html {
 /* ------------------------------------------------------------ statement */
 
 .g-statement {
-  padding-block: clamp(80px, 10vw, 150px);
+  display: grid;
+  align-content: center;
   text-align: center;
 }
 
@@ -792,14 +803,13 @@ html {
   font-size: 15px;
 }
 
-/* ------------------------------------------------------------ folder */
+/* ------------------------------------------------------------ folder: two sheets with tabs */
 
 .g-folder-sec {
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   gap: clamp(32px, 5vw, 80px);
-  align-items: start;
-  padding-block: clamp(64px, 8vw, 120px);
+  align-items: center;
 }
 
 .g-folder-copy {
@@ -816,8 +826,8 @@ html {
 .g-orbit {
   position: relative;
   width: 100%;
-  height: 200px;
-  margin-top: 24px;
+  height: 190px;
+  margin-top: 16px;
 }
 
 .g-orbit li {
@@ -830,7 +840,7 @@ html {
   background: #fff;
   box-shadow: var(--shadow);
   left: calc(var(--i) * 15%);
-  top: calc(sin(var(--i) * 1.2rad) * 50px + 70px);
+  top: calc(sin(var(--i) * 1.2rad) * 50px + 64px);
   animation: bob 6s ease-in-out infinite;
   animation-delay: calc(var(--i) * -0.8s);
 }
@@ -843,105 +853,154 @@ html {
 
 .g-folder {
   position: relative;
-  padding-top: 52px;
+  display: grid;
+  padding-top: 92px;
+  perspective: 1400px;
+  transform-origin: 50% 100%;
 }
 
-.g-folder-back {
+.g-sheet {
+  --tab-h: 50px;
+  grid-area: 1 / 1;
+  position: relative;
+  transition:
+    transform 0.7s var(--ease),
+    filter 0.7s var(--ease);
+}
+
+.g-sheet.is-back {
+  z-index: 1;
+  transform: translateY(-62px) scale(0.965);
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.14));
+}
+
+.g-sheet.is-front {
+  z-index: 2;
+}
+
+.g-sheet-tab {
   position: absolute;
-  inset: 0 0 auto;
-  height: 110px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-radius: 24px 24px 0 0;
-  background: #fff;
-  box-shadow: var(--shadow);
-}
-
-.g-folder-back button,
-.g-folder-tab {
+  bottom: calc(100% - 1px);
+  height: var(--tab-h);
+  min-width: 46%;
+  padding: 0 44px 0 24px;
+  text-align: left;
   font-family: var(--display);
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.03em;
+  border-radius: 20px 20px 0 0;
+  clip-path: polygon(0 0, calc(100% - 46px) 0, 100% 100%, 0 100%);
 }
 
-.g-folder-front {
-  position: relative;
-  padding: 0 0 18px;
-  border-radius: 0 24px 24px 24px;
+.g-sheet--client .g-sheet-tab {
+  left: 0;
   background: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-.g-folder-tab {
-  display: block;
-  width: 60%;
-  padding: 14px 22px 10px;
-  text-align: left;
   color: #fff;
-  background: var(--ink);
-  border-radius: 24px 24px 0 0;
-  position: relative;
-  top: -1px;
 }
 
-.g-folder-tab::after {
-  content: "";
-  position: absolute;
-  right: -40px;
-  bottom: 0;
-  width: 60px;
-  height: 100%;
-  background: var(--ink);
-  clip-path: polygon(0 0, 30% 0, 100% 100%, 0 100%);
+.g-sheet--lab .g-sheet-tab {
+  right: 0;
+  padding: 0 24px 0 44px;
+  text-align: right;
+  background: #fff;
+  color: var(--ink);
+  clip-path: polygon(46px 0, 100% 0, 100% 100%, 0 100%);
 }
 
-.g-folder-back button {
-  color: var(--gray);
-  margin-top: -2px;
+.g-sheet.is-back .g-sheet-tab {
+  color: var(--ink-2);
 }
 
-.g-folder-back button.is-on {
+.g-sheet.is-back .g-sheet-tab:hover {
   color: var(--ink);
 }
 
-.g-folder-tab:not(.is-on) {
-  color: rgba(255, 255, 255, 0.5);
+.g-sheet-explore {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 18px;
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.g-folder-grid {
+.g-sheet--lab.is-front .g-sheet-explore {
+  left: auto;
+  right: 18px;
+  bottom: auto;
+  top: 14px;
+}
+
+.g-sheet-body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  padding: 8px 18px 0;
-  background: #fff;
-  margin: 0 6px;
-  border-radius: 18px;
-  padding: 14px;
+  padding: 18px;
+  border-radius: 0 24px 24px 24px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
 }
 
-.g-folder-grid li {
+.g-sheet--client .g-sheet-body {
+  background: var(--ink);
+}
+
+.g-sheet--lab .g-sheet-body {
+  background: #fff;
+  border-radius: 24px 0 24px 24px;
+}
+
+.g-sheet.is-back .g-sheet-body {
+  visibility: hidden;
+}
+
+.g-sheet.is-back .g-sheet-body::before {
+  content: none;
+}
+
+/* the back sheet shows only its top edge peeking out behind the front sheet */
+.g-sheet.is-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: inherit;
+}
+
+.g-sheet--lab.is-back::after {
+  background: #fff;
+  border-radius: 24px 0 24px 24px;
+}
+
+.g-sheet--client.is-back::after {
+  background: #2a2a2a;
+}
+
+.g-paper {
   position: relative;
   aspect-ratio: 4 / 5;
   border-radius: 14px;
   overflow: hidden;
   background: #eee;
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.5);
 }
 
-.g-folder-grid img {
+.g-paper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.6s var(--ease);
 }
 
-.g-folder-grid li:hover img {
+.g-paper:hover img {
   transform: scale(1.05);
 }
 
-.g-folder-grid span {
+.g-paper span {
   position: absolute;
   left: 8px;
   bottom: 8px;
@@ -955,16 +1014,20 @@ html {
 @media (max-width: 900px) {
   .g-folder-sec {
     grid-template-columns: 1fr;
+    padding-block: 32px;
   }
   .g-orbit {
     display: none;
+  }
+  .g-sheet-tab {
+    font-size: 17px;
   }
 }
 
 /* ------------------------------------------------------------ bento */
 
 .g-cases {
-  padding-block: clamp(64px, 8vw, 120px);
+  padding-block: clamp(40px, 6vh, 80px);
 }
 
 .g-sec-head {
@@ -1246,7 +1309,6 @@ html {
 
 .g-numbers {
   position: relative;
-  min-height: clamp(560px, 62vw, 760px);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1358,7 +1420,10 @@ html {
 /* ------------------------------------------------------------ lab carousel */
 
 .g-lab {
-  padding-block: clamp(64px, 8vw, 120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 24px;
 }
 
 .g-lab-head {
@@ -1477,8 +1542,8 @@ html {
 .g-dock-sec {
   display: grid;
   justify-items: center;
-  gap: 20px;
-  padding-block: clamp(48px, 6vw, 96px);
+  gap: 16px;
+  padding-top: clamp(28px, 5vh, 56px);
 }
 
 .g-dock {
@@ -1554,7 +1619,6 @@ html {
   grid-template-columns: 0.9fr 1.1fr;
   align-items: center;
   gap: 40px;
-  padding-block: clamp(64px, 8vw, 120px);
 }
 
 .g-plans-copy {
@@ -1665,8 +1729,15 @@ html:not(.motion) .g-plan {
 
 /* ------------------------------------------------------------ marquee */
 
+.g-finale {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding-block: 20px;
+}
+
 .g-band-wrap {
-  padding: clamp(32px, 5vw, 64px) 0;
   overflow: hidden;
 }
 
@@ -1674,7 +1745,7 @@ html:not(.motion) .g-plan {
   position: relative;
   width: min(1320px, 100% - 24px);
   margin-inline: auto;
-  padding: clamp(28px, 4vw, 48px) 0 clamp(80px, 9vw, 120px);
+  padding: clamp(20px, 3vh, 40px) 0 clamp(72px, 10vh, 104px);
   border-radius: 28px;
   background: var(--lime);
   overflow: hidden;
@@ -1746,12 +1817,11 @@ html:not(.motion) .g-plan {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  padding-block: 16px clamp(64px, 8vw, 120px);
 }
 
 .g-duo-card {
   position: relative;
-  min-height: clamp(380px, 40vw, 540px);
+  min-height: clamp(300px, 44svh, 480px);
   border-radius: 24px;
   overflow: hidden;
   display: flex;
@@ -1831,7 +1901,6 @@ html:not(.motion) .g-plan {
   grid-template-columns: 1fr 1fr;
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
-  padding-block: clamp(64px, 8vw, 120px);
 }
 
 .g-contact-copy {
