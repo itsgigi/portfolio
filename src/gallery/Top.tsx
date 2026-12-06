@@ -73,7 +73,10 @@ export const Hero = () => (
           <figure
             key={src}
             className="g-fan-card"
-            style={v({ "--x": `${k * 92}px`, "--r": `${k * 5}deg`, "--y": `${Math.abs(k) * 10}px`, "--d": `${i * 60}ms`, zIndex: 10 + i })}
+            data-x={k * 92}
+            data-y={Math.abs(k) * 10}
+            data-r={k * 5}
+            style={v({ "--x": `${k * 92}px`, "--y": `${Math.abs(k) * 10}px`, "--r": `${k * 5}deg`, zIndex: 10 + i })}
           >
             <img src={src} alt="" width={640} height={800} />
           </figure>
@@ -191,11 +194,15 @@ export const Logos = () => (
       Worked with <span className="g-gray">the best.</span>
     </h2>
     <p className="g-small g-reveal">Companies, clients and communities I've built for.</p>
-    <ul className="g-logo-row">
-      {BRANDS.map((b) => (
-        <li key={b}>{b}</li>
-      ))}
-    </ul>
+    <div className="g-logo-marquee">
+      <ul className="g-logo-row">
+        {[...BRANDS, ...BRANDS].map((b, i) => (
+          <li key={b + i} aria-hidden={i >= BRANDS.length}>
+            {b}
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 );
 

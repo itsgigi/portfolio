@@ -1,11 +1,12 @@
+import { useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { About, Hero, Intro, Logos, Nav, Statement } from "./gallery/Top";
 import { Cases, Dock, Duo, Engagement, Folder, Lab, Marquee, Numbers } from "./gallery/Middle";
 import { Contact, Footer } from "./gallery/Bottom";
-import { useReveal } from "./gallery/useReveal";
+import { initMotion } from "./gallery/motion";
 
 const App = () => {
-  useReveal();
+  useEffect(() => initMotion(), []);
   return (
     <>
       <Nav />

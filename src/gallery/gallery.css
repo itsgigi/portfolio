@@ -310,17 +310,47 @@ button {
 
 /* ------------------------------------------------------------ reveal */
 
-.g-reveal {
-  opacity: 0;
-  translate: 0 26px;
-  transition:
-    opacity 0.9s var(--ease),
-    translate 0.9s var(--ease);
+/* GSAP drives every entrance (see motion.ts). Words of split headlines: */
+.w {
+  display: inline-block;
+  will-change: transform, opacity, filter;
 }
 
-.g-reveal.is-in {
-  opacity: 1;
-  translate: 0 0;
+/* ------------------------------------------------------------ scroll snap */
+
+html {
+  scroll-snap-type: y proximity;
+}
+
+.g-hero,
+.g-intro,
+.g-about,
+.g-statement,
+.g-folder-sec,
+.g-cases,
+.g-numbers,
+.g-lab,
+.g-dock-sec,
+.g-plans-sec,
+.g-band-wrap,
+.g-duo,
+.g-contact {
+  scroll-snap-align: start;
+}
+
+.g-hero,
+.g-intro,
+.g-statement,
+.g-folder-sec,
+.g-numbers,
+.g-plans-sec,
+.g-contact {
+  min-height: calc(100svh - 64px);
+}
+
+.g-statement {
+  display: grid;
+  align-content: center;
 }
 
 /* ------------------------------------------------------------ nav */
@@ -431,6 +461,7 @@ button {
 .g-hero {
   display: grid;
   justify-items: center;
+  align-content: center;
   text-align: center;
   padding: clamp(56px, 8vw, 104px) 24px clamp(64px, 8vw, 112px);
   overflow: hidden;
@@ -454,21 +485,16 @@ button {
   overflow: hidden;
   background: #ddd;
   box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.5);
-  transform: translateX(0) translateY(30px) rotate(0deg) scale(0.9);
-  opacity: 0;
-  transition:
-    transform 1.3s var(--ease) var(--d),
-    opacity 0.6s ease var(--d);
+  transform: translateX(calc(var(--x) * var(--k, 1))) translateY(var(--y)) rotate(var(--r));
+  transition: translate 0.5s var(--ease);
 }
 
-.g-hero.is-in .g-fan-card {
-  opacity: 1;
-  transform: translateX(calc(var(--x) * var(--k, 1))) translateY(var(--y)) rotate(var(--r));
+.motion .g-fan-card {
+  opacity: 0;
 }
 
 .g-fan-card:hover {
-  translate: 0 -14px;
-  transition-delay: 0s;
+  translate: 0 -16px;
 }
 
 .g-fan-card img {
@@ -671,12 +697,19 @@ button {
   margin-top: 6px;
 }
 
+.g-logo-marquee {
+  margin-top: 36px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
 .g-logo-row {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 18px 32px;
-  margin-top: 36px;
+  width: max-content;
+  gap: 64px;
+  padding-right: 64px;
+  animation: marquee 28s linear infinite;
   font-family: var(--display);
   font-size: clamp(18px, 1.8vw, 24px);
   font-weight: 600;
@@ -1468,16 +1501,16 @@ button {
   background: #fff;
   box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.4);
   transition:
-    transform 0.3s var(--ease),
     width 0.3s var(--ease),
-    height 0.3s var(--ease);
+    height 0.3s var(--ease),
+    margin 0.3s var(--ease);
 }
 
 .g-dock li:hover,
 .g-dock li.is-main {
   width: 74px;
   height: 74px;
-  transform: translateY(-8px);
+  margin-top: -16px;
 }
 
 .g-dock li.is-main {
@@ -1548,17 +1581,16 @@ button {
   margin: 0 -4px;
   padding: 20px;
   border-radius: 20px;
-  rotate: var(--r);
   box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.35);
-  transition:
-    rotate 0.5s var(--ease),
-    translate 0.5s var(--ease),
-    opacity 0.9s var(--ease);
+  transition: translate 0.5s var(--ease);
+}
+
+html:not(.motion) .g-plan {
+  rotate: var(--r);
 }
 
 .g-plan:hover {
-  rotate: 0deg;
-  translate: 0 -10px;
+  translate: 0 -12px;
   z-index: 3;
 }
 
@@ -1970,6 +2002,7 @@ button {
   }
   .g-handle,
   .g-tile,
+  .g-logo-row,
   .g-orbit li,
   .g-band-track {
     animation: none;

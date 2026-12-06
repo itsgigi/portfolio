@@ -369,7 +369,7 @@ const DOCK = [
 export const Dock = () => (
   <section className="g-dock-sec">
     <p className="g-small g-reveal">The stack I work with every day</p>
-    <ul className="g-dock g-reveal">
+    <ul className="g-dock">
       {DOCK.map((d) => (
         <li key={d.name} className={d.main ? "is-main" : ""} title={d.name}>
           {d.src ? <img src={d.src} alt={d.name} width={40} height={40} loading="lazy" /> : <span>{d.label}</span>}
