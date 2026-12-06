@@ -166,86 +166,107 @@ const pageSnap = () => {
   root.classList.add("js-snap");
 
   /*
-   * Native scrolling stays in charge: the page follows the wheel or trackpad from the first pixel,
-   * so it never feels stiff or swallows a gesture. When the gesture ends, a short glide finishes
-   * the move to the next page in the direction you were going. Pages taller than the screen can be
-   * read freely and only snap at their edges.
+   * One gesture = one page, but without the stiffness:
+   * - the glide starts on the very first wheel event and decelerates (no slow start, no dead pause);
+   * - trackpad momentum is told apart from a new swipe by its shape (a new swipe starts after a gap
+   *   or with a delta that rises again), so a fresh swipe is never swallowed;
+   * - a new swipe during a glide chains to the following page right away;
+   * - pages taller than the screen scroll freely and hand over to the next page at their edge.
    */
   const navH = () => (document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0;
-  type Stop = { top: number; end: number };
+  type Stop = { top: number; end: number; tall: boolean };
   const stops = (): Stop[] => {
     const max = root.scrollHeight - window.innerHeight;
     const list = $(".g-page").map((el) => {
       const r = el.getBoundingClientRect();
-      const top = Math.max(0, Math.round(r.top + window.scrollY - navH()));
-      const end = Math.max(top, Math.round(r.bottom + window.scrollY - window.innerHeight));
-      return { top: Math.min(top, max), end: Math.min(end, max) };
+      const top = Math.min(max, Math.max(0, Math.round(r.top + window.scrollY - navH())));
+      const end = Math.min(max, Math.max(top, Math.round(r.bottom + window.scrollY - window.innerHeight)));
+      return { top, end, tall: end - top > 80 };
     });
-    list.push({ top: max, end: max });
+    const last = list[list.length - 1];
+    if (!last || last.end < max - 2) list.push({ top: max, end: max, tall: false });
     return list;
+  };
+  const indexAt = (list: Stop[], y: number) => {
+    let i = 0;
+    list.forEach((s, k) => {
+      if (s.top <= y + 4) i = k;
+    });
+    return i;
   };
 
   let tween: gsap.core.Tween | null = null;
-  let gliding = false;
-  let idle = 0;
-  let startY = window.scrollY;
-  let gestureOn = false;
-  let dir: 1 | -1 = 1;
-  let lastY = window.scrollY;
+  let target = window.scrollY;
+  let lastT = 0;
+  let lastAbs = 0;
+  let consumed = false; // the current swipe already moved a page
+  let turnT = 0;
+
+  const gliding = () => !!tween?.isActive();
 
   const glide = (y: number) => {
-    const dist = Math.abs(y - window.scrollY);
-    if (dist < 2) return;
+    target = y;
     tween?.kill();
-    gliding = true;
+    const dist = Math.abs(y - window.scrollY);
     tween = gsap.to(window, {
-      scrollTo: { y, autoKill: true },
-      duration: Math.min(0.75, 0.32 + (dist / window.innerHeight) * 0.45),
-      ease: "power2.out",
-      onComplete: () => (gliding = false),
-      onInterrupt: () => (gliding = false),
+      scrollTo: { y, autoKill: false },
+      duration: Math.min(0.75, 0.4 + (dist / window.innerHeight) * 0.35),
+      ease: "power3.out",
     });
   };
 
-  const settle = () => {
-    gestureOn = false;
-    if (!enabled() || document.querySelector("dialog[open]")) return;
-    const y = window.scrollY;
-    const moved = y - startY;
+  /** Next resting point from `from` in direction `dir`, or null when there is nothing further. */
+  const nextFrom = (from: number, dir: 1 | -1) => {
     const list = stops();
-    // free reading inside a tall page
-    if (list.some((s) => s.end - s.top > 8 && y > s.top + 2 && y < s.end - 2)) return;
-    const points = Array.from(new Set(list.flatMap((s) => [s.top, s.end]))).sort((a, b) => a - b);
-    if (points.includes(Math.round(y))) return;
-    const below = points.filter((p) => p < y).pop() ?? 0;
-    const above = points.find((p) => p > y) ?? points[points.length - 1];
-    // a nudge of a few pixels goes back; anything more carries on in the same direction
-    let target: number;
-    if (Math.abs(moved) < 12) target = y - below < above - y ? below : above;
-    else target = dir === 1 ? above : below;
-    glide(target);
-  };
-
-  const onScroll = () => {
-    const y = window.scrollY;
-    const prev = lastY;
-    if (y !== prev) dir = y > prev ? 1 : -1;
-    lastY = y;
-    if (gliding) return;
-    if (!gestureOn) {
-      gestureOn = true;
-      startY = prev;
+    const i = indexAt(list, from);
+    const s = list[i];
+    if (dir === 1) {
+      if (s.tall && from < s.end - 4) return null; // free scrolling inside a tall page
+      return list[Math.min(i + 1, list.length - 1)].top;
     }
-    window.clearTimeout(idle);
-    idle = window.setTimeout(settle, 130);
+    if (s.tall && from > s.top + 4) return null;
+    if (from > s.top + 4) return s.top;
+    const prev = list[Math.max(i - 1, 0)];
+    return prev.tall ? prev.end : prev.top;
   };
 
   const onWheel = (e: WheelEvent) => {
-    // a new gesture takes over from a glide straight away
-    if (gliding && Math.abs(e.deltaY) > 2) {
-      tween?.kill();
-      gliding = false;
+    if (!enabled() || document.querySelector("dialog[open]")) return;
+    const t = e.target as HTMLElement;
+    if (t.closest(".g-chat-log, .g-carousel") || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+
+    const now = performance.now();
+    const abs = Math.abs(e.deltaY);
+    // a new swipe: after a pause, or a delta that rises again once the last turn's own ramp-up is over
+    const fresh = now - lastT > 110 || (now - turnT > 220 && abs > 6 && abs > lastAbs * 1.6 + 3);
+    lastT = now;
+    lastAbs = abs;
+    if (fresh) consumed = false;
+    if (abs < 1) return;
+    const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+
+    const from = gliding() ? target : window.scrollY;
+    const next = nextFrom(from, dir);
+
+    if (next === null) {
+      // inside a tall page: follow the finger, stop at its edge
+      if (gliding()) {
+        if (!fresh) return;
+        tween?.kill();
+      }
+      const list = stops();
+      const s = list[indexAt(list, window.scrollY)];
+      const y = Math.min(Math.max(window.scrollY + e.deltaY, s.top), s.end);
+      window.scrollTo(0, y);
+      target = y;
+      if (y === s.end || y === s.top) consumed = true; // the edge needs a fresh swipe
+      return;
     }
+    if (consumed) return; // momentum of a swipe that already turned a page
+    consumed = true;
+    turnT = now;
+    if (Math.abs(next - from) > 2) glide(next);
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -253,25 +274,17 @@ const pageSnap = () => {
     const down = ["PageDown", "ArrowDown", " "].includes(e.key) && !e.shiftKey;
     const up = ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
     if (!down && !up) return;
-    const y = window.scrollY;
-    const list = stops();
-    const inside = list.find((s) => s.end - s.top > 8 && y >= s.top - 2 && y <= s.end + 2);
-    if (inside && ((down && y < inside.end - 2) || (up && y > inside.top + 2))) return; // native scroll inside
-    const points = Array.from(new Set(list.flatMap((s) => [s.top, s.end]))).sort((a, b) => a - b);
-    const target = down ? points.find((p) => p > y + 2) : points.filter((p) => p < y - 2).pop();
-    if (target === undefined) return;
+    const next = nextFrom(gliding() ? target : window.scrollY, down ? 1 : -1);
+    if (next === null) return; // native keyboard scrolling inside a tall page
     e.preventDefault();
-    glide(target);
+    glide(next);
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("wheel", onWheel, { passive: true });
+  window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("keydown", onKey);
   return () => {
     root.classList.remove("js-snap");
     tween?.kill();
-    window.clearTimeout(idle);
-    window.removeEventListener("scroll", onScroll);
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKey);
   };
