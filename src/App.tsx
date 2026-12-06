@@ -1,18 +1,8 @@
 import { Analytics } from "@vercel/analytics/react";
-import Nav from "./apple/Nav";
-import Hero from "./apple/Hero";
-import Statement from "./apple/Statement";
-import Numbers from "./apple/Numbers";
-import Work from "./apple/Work";
-import Services from "./apple/Services";
-import Steps from "./apple/Steps";
-import Stack from "./apple/Stack";
-import About from "./apple/About";
-import Lab from "./apple/Lab";
-import Faq from "./apple/Faq";
-import Contact from "./apple/Contact";
-import Footer from "./apple/Footer";
-import { useReveal } from "./apple/useReveal";
+import { About, Hero, Intro, Logos, Nav, Statement } from "./gallery/Top";
+import { Cases, Dock, Duo, Engagement, Folder, Lab, Marquee, Numbers } from "./gallery/Middle";
+import { Contact, Footer } from "./gallery/Bottom";
+import { useReveal } from "./gallery/useReveal";
 
 const App = () => {
   useReveal();
@@ -21,15 +11,18 @@ const App = () => {
       <Nav />
       <main>
         <Hero />
-        <Statement />
-        <Numbers />
-        <Work />
-        <Services />
-        <Steps />
-        <Stack />
+        <Intro />
         <About />
+        <Logos />
+        <Statement />
+        <Folder />
+        <Cases />
+        <Numbers />
         <Lab />
-        <Faq />
+        <Dock />
+        <Engagement />
+        <Marquee />
+        <Duo />
         <Contact />
       </main>
       <Footer />
