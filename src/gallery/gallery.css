@@ -2414,13 +2414,15 @@ html.motion .g-tile {
   }
 }
 
-/* ------------------------------------------------------------ finale: the band sits at the top so it can peek in under the plans */
+/* ------------------------------------------------------------ finale: band and cards centred in the page, same width */
+
+.g-finale .g-duo {
+  width: min(1320px, 100% - 24px);
+  margin-inline: auto;
+  padding-inline: 0;
+}
 
 @media (min-width: 901px) and (min-height: 621px) {
-  .g-finale {
-    justify-content: flex-start;
-    padding-top: 12px;
-  }
   /* icons fall into the band and pile up at the bottom, like objects dropped in a box */
   .g-band {
     padding-bottom: clamp(120px, 17vh, 160px);
