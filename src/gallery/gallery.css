@@ -1866,7 +1866,7 @@ html:not(.motion) .g-plan {
 }
 
 .g-duo-card--pink {
-  background: #d1155e;
+  background: #1d3fd6;
   color: #fff;
 }
 
@@ -1875,14 +1875,15 @@ html:not(.motion) .g-plan {
   opacity: 0.55;
 }
 
+/* blue wash over the photo (the class keeps its old name so the markup doesn't change) */
 .g-duo-card--pink::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(209, 21, 94, 0.2),
-    rgba(150, 0, 60, 0.75)
+    rgba(40, 86, 255, 0.2),
+    rgba(12, 30, 140, 0.8)
   );
 }
 

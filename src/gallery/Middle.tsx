@@ -736,20 +736,20 @@ export const Process = () => (
 /* ------------------------------------------------------------ marquee */
 
 const BAND = [
-  "Shipped with results",
-  "+40% monthly visits",
-  "3 days → 1–2 hours",
-  "~30% time saved",
-  "+10% direct bookings",
-  "4,500+ tickets",
+  "Nights of Milan",
+  "40 events",
+  "32 venues",
+  "4,500+ tickets sold",
+  "10k on Instagram",
+  "Mattel · Cortilia · Doppio Malto · WAO",
 ];
 const BAND_IMG = [
-  "/img/event1.jpg",
-  "/img/shot-rado.jpg",
-  "/img/event5.jpg",
-  "/img/shot-roma.jpg",
-  "/img/event3.jpg",
-  "/img/shot-mustang.jpg",
+  "/img/nom/nom-9.jpg",
+  "/img/nom/nom-5.jpg",
+  "/img/nom/nom-21.jpg",
+  "/img/nom/nom-18.jpg",
+  "/img/nom/nom-12.jpg",
+  "/img/nom/nom-22.jpg",
 ];
 
 const Marquee = () => {
@@ -761,7 +761,7 @@ const Marquee = () => {
     </span>
   ));
   return (
-    <div className="g-band-wrap" aria-label="Results">
+    <div className="g-band-wrap" aria-label="Nights of Milan in numbers">
       <div className="g-band">
         <div className="g-band-track">
           {row}
@@ -804,7 +804,7 @@ const Duo = () => (
         </p>
         <a
           className="g-btn g-btn--white g-btn--xs"
-          href="https://www.instagram.com/luigidiloreto/"
+          href="https://dom-site-five.vercel.app/nights"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -833,11 +833,11 @@ const Duo = () => (
         </p>
         <a
           className="g-btn g-btn--dark g-btn--xs"
-          href="https://www.instagram.com/nightsofmilan/"
+          href="https://dom-site-five.vercel.app/nights/sponsor"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Follow the nights
+          Become a sponsor
         </a>
       </div>
     </article>
