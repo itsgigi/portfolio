@@ -599,24 +599,24 @@ const STEPS = [
 type SpotTile =
   | { img: string; pos?: string }
   | { big: string; small: string; tone: "orange" | "blue" | "lime" | "pink" }
-  | { brand: string; dark?: boolean };
+  | { brand: string; label?: string; dark?: boolean };
 
 /** Nights of Milan: event photos, numbers and the brands that joined (the centre cell stays free). */
 const SPOT_TILES: SpotTile[] = [
   { img: "/img/nom/nom-5.jpg" },
   { big: "40", small: "events", tone: "orange" },
   { img: "/img/nom/nom-21.jpg", pos: "50% 75%" },
-  { brand: "Mattel" },
+  { brand: "Dinners, yoga, workshops", label: "formats" },
   { img: "/img/event2.jpg" },
   { img: "/img/event1.jpg" },
   { img: "/img/nom/nom-18.jpg", pos: "45% 40%" },
   { img: "/img/event6.jpg", pos: "50% 60%" },
   { big: "4,500+", small: "tickets sold", tone: "lime" },
   { img: "/img/event5.jpg" },
-  { brand: "Doppio Malto" },
-  { img: "/img/event3.jpg", pos: "60% 40%" },
+  { brand: "New friends in Milan", label: "for" },
+  { img: "/img/nom/nom-12b.jpg", pos: "50% 35%" },
   { big: "10k", small: "on Instagram", tone: "pink" },
-  { img: "/img/event4.jpg" },
+  { img: "/img/nom/nom-22b.jpg", pos: "50% 45%" },
 ];
 
 const SpotCell = ({ t }: { t: SpotTile }) => {
@@ -644,7 +644,7 @@ const SpotCell = ({ t }: { t: SpotTile }) => {
     <li
       className={`g-spot-tile g-spot-brand${t.dark ? " g-spot-brand--dark" : ""}`}
     >
-      <small>with</small>
+      <small>{t.label ?? "with"}</small>
       <strong>{t.brand}</strong>
     </li>
   );
