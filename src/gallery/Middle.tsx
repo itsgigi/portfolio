@@ -525,41 +525,24 @@ export const Lab = () => {
 
 /* ------------------------------------------------------------ spotlight */
 
+/** Nights of Milan in a dock: one photo per kind of night, the main one highlighted */
 const DOCK = [
-  { src: "/img/stack/javascriptLogo.png", name: "JavaScript" },
-  { src: "/img/stack/typescriptLogo.png", name: "TypeScript" },
-  { src: "/img/stack/reactLogo.png", name: "React" },
-  { src: "/img/stack/nextjsLogo.png", name: "Next.js", main: true },
-  { src: "/img/stack/reactNativeLogo.svg", name: "React Native" },
-  { src: "/img/stack/openaiLogo.png", name: "OpenAI" },
-  { label: "Q", name: "Qdrant" },
+  { src: "/img/nom/nom-12b.jpg", name: "Workshops" },
+  { src: "/img/nom/nom-22b.jpg", name: "Yoga" },
+  { src: "/img/nom/nom-5.jpg", name: "Dinners" },
+  { src: "/img/nom/nom-9.jpg", name: "Nights of Milan", main: true },
+  { src: "/img/nom/nom-18.jpg", name: "Parties" },
+  { src: "/img/nom/nom-21.jpg", name: "Aperitivo" },
+  { src: "/img/nom/nom-22.jpg", name: "Tournaments" },
 ];
 
 const Dock = () => (
   <div className="g-dock-sec">
-    <div className="g-spot-intro">
-      <p className="g-eyebrow g-reveal">
-        Off the keyboard ·{" "}
-        <span className="g-eyebrow-accent">Nights of Milan</span>
-      </p>
-      <p className="g-spot-intro-line g-reveal">
-        I also co-founded a community: 40 events where Milan meets new people.
-      </p>
-    </div>
-    <ul className="g-dock">
+    <p className="g-small g-reveal">Off the keyboard: Nights of Milan</p>
+    <ul className="g-dock g-dock--photos">
       {DOCK.map((d) => (
         <li key={d.name} className={d.main ? "is-main" : ""} title={d.name}>
-          {d.src ? (
-            <img
-              src={d.src}
-              alt={d.name}
-              width={40}
-              height={40}
-              loading="lazy"
-            />
-          ) : (
-            <span>{d.label}</span>
-          )}
+          <img src={d.src} alt={d.name} width={80} height={80} loading="lazy" />
         </li>
       ))}
     </ul>
