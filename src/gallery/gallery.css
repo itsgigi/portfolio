@@ -2616,3 +2616,49 @@ html.motion .g-tile {
     0 0 0 3px var(--orange),
     0 10px 20px -10px rgba(0, 0, 0, 0.5);
 }
+
+/* nights of milan wordmark: lowercase bold, the metro line colours underneath */
+.g-nom-logo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.g-nom-logo strong {
+  font-family: var(--display);
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.g-metro {
+  display: flex;
+  gap: 4px;
+}
+
+.g-metro i {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.g-metro i:nth-child(1) {
+  background: #e2231a; /* M1 */
+}
+
+.g-metro i:nth-child(2) {
+  background: #00a052; /* M2 */
+}
+
+.g-metro i:nth-child(3) {
+  background: #fcbe00; /* M3 */
+}
+
+.g-metro i:nth-child(4) {
+  background: #1a3c8f; /* M4 */
+}
+
+.g-metro i:nth-child(5) {
+  background: #9a6aaf; /* M5 */
+}

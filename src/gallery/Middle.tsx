@@ -538,7 +538,17 @@ const DOCK = [
 
 const Dock = () => (
   <div className="g-dock-sec">
-    <p className="g-small g-reveal">Off the keyboard: Nights of Milan</p>
+    <div className="g-nom-logo g-reveal">
+      <strong>nights of milan</strong>
+      {/* the five Milan metro lines, M1 to M5 */}
+      <span className="g-metro" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
     <ul className="g-dock g-dock--photos">
       {DOCK.map((d) => (
         <li key={d.name} className={d.main ? "is-main" : ""} title={d.name}>
