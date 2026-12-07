@@ -603,20 +603,20 @@ type SpotTile =
 
 /** Nights of Milan: event photos, numbers and the brands that joined (the centre cell stays free). */
 const SPOT_TILES: SpotTile[] = [
-  { img: "/img/event2.jpg" },
+  { img: "/img/nom/nom-5.jpg" },
   { big: "40", small: "events", tone: "orange" },
-  { img: "/img/event3.jpg", pos: "60% 40%" },
+  { img: "/img/nom/nom-21.jpg", pos: "50% 75%" },
   { brand: "Mattel" },
-  { img: "/img/event5.jpg" },
-  { big: "32", small: "venues", tone: "blue" },
+  { img: "/img/event2.jpg" },
   { img: "/img/event1.jpg" },
-  { img: "/img/event4.jpg" },
-  { big: "4,500+", small: "tickets sold", tone: "lime" },
+  { img: "/img/nom/nom-18.jpg", pos: "45% 40%" },
   { img: "/img/event6.jpg", pos: "50% 60%" },
-  { brand: "Cortilia" },
-  { big: "10k", small: "on Instagram", tone: "pink" },
+  { big: "4,500+", small: "tickets sold", tone: "lime" },
+  { img: "/img/event5.jpg" },
   { brand: "Doppio Malto" },
-  { brand: "WAO", dark: true },
+  { img: "/img/event3.jpg", pos: "60% 40%" },
+  { big: "10k", small: "on Instagram", tone: "pink" },
+  { img: "/img/event4.jpg" },
 ];
 
 const SpotCell = ({ t }: { t: SpotTile }) => {
@@ -673,10 +673,10 @@ export const Spotlight = () => (
       </ul>
       <figure className="g-spot-hero">
         <img
-          src="/img/luigi.jpg"
-          alt="Luigi Di Loreto"
-          width={734}
-          height={1100}
+          src="/img/nom/nom-9.jpg"
+          alt="A toast at a Nights of Milan event"
+          width={1068}
+          height={1600}
           loading="lazy"
         />
         <span className="g-handle g-handle--red g-spot-tag">
@@ -684,8 +684,8 @@ export const Spotlight = () => (
         </span>
         <span className="g-spot-like">♥ Join</span>
         <figcaption>
-          <strong>Luigi Di Loreto</strong>
-          <span>Co-founder, Nights of Milan</span>
+          <strong>Nights of Milan</strong>
+          <span>40 events · 32 venues</span>
         </figcaption>
       </figure>
     </div>
@@ -785,7 +785,7 @@ const Duo = () => (
   <div className="g-duo g-wrap">
     <article className="g-duo-card g-duo-card--pink g-reveal">
       <img
-        src="/img/event4.jpg"
+        src="/img/nom/nom-12.jpg"
         alt=""
         width={800}
         height={1000}
@@ -814,7 +814,7 @@ const Duo = () => (
     </article>
     <article className="g-duo-card g-duo-card--white g-reveal">
       <img
-        src="/img/event3.jpg"
+        src="/img/nom/nom-22.jpg"
         alt=""
         width={800}
         height={1000}
