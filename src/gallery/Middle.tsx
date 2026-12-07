@@ -548,6 +548,9 @@ const Dock = () => (
         <i />
         <i />
       </span>
+      <span className="g-nom-sub">
+        turning online connections into offline experiences
+      </span>
     </div>
     <ul className="g-dock g-dock--photos">
       {DOCK.map((d) => (

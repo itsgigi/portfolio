@@ -2662,3 +2662,9 @@ html.motion .g-tile {
 .g-metro i:nth-child(5) {
   background: #9a6aaf; /* M5 */
 }
+
+.g-nom-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
