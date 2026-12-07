@@ -925,17 +925,23 @@ html:not(.motion) .g-stair-fallback {
 
 .g-sheet--client .g-sheet-tab {
   left: 0;
-  background: var(--ink);
-  color: #fff;
 }
 
 .g-sheet--lab .g-sheet-tab {
   right: 0;
   padding: 0 24px 0 44px;
   text-align: right;
-  background: #fff;
-  color: var(--ink);
   clip-path: polygon(46px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* whichever sheet is in front wears the black tab and strip; the one behind is a light grey folder */
+.g-sheet.is-front .g-sheet-tab {
+  background: var(--ink);
+  color: #fff;
+}
+
+.g-sheet.is-back .g-sheet-tab {
+  background: #e3e3e0;
 }
 
 .g-sheet.is-back .g-sheet-tab {
@@ -975,13 +981,12 @@ html:not(.motion) .g-stair-fallback {
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
 }
 
-.g-sheet--client .g-sheet-body {
+.g-sheet-body {
   background: #fff;
   border-top: 14px solid var(--ink);
 }
 
 .g-sheet--lab .g-sheet-body {
-  background: #fff;
   border-radius: 24px 0 24px 24px;
 }
 
@@ -1002,13 +1007,12 @@ html:not(.motion) .g-stair-fallback {
   background: inherit;
 }
 
-.g-sheet--lab.is-back::after {
-  background: #fff;
-  border-radius: 24px 0 24px 24px;
+.g-sheet.is-back::after {
+  background: #e3e3e0;
 }
 
-.g-sheet--client.is-back::after {
-  background: #2a2a2a;
+.g-sheet--lab.is-back::after {
+  border-radius: 24px 0 24px 24px;
 }
 
 .g-paper {
