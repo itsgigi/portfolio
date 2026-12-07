@@ -232,7 +232,7 @@ const BRANDS = [
 export const Logos = () => (
   <section className="g-logos g-wrap g-peek">
     <h2 className="g-h3 g-reveal">
-      Worked with <span className="g-gray">the best.</span>
+      I bring experience <span className="g-gray">from teams like these.</span>
     </h2>
     <p className="g-small g-reveal">
       Companies, clients and communities I've built for.
