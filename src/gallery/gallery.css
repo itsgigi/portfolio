@@ -2597,3 +2597,33 @@ html.motion .g-tile {
 .g-spot-brand--dark small {
   color: rgba(255, 255, 255, 0.6);
 }
+
+/* intro to Nights of Milan above the dock, before the giant photo arrives */
+.g-spot-intro {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 34ch;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.g-spot-intro .g-eyebrow {
+  margin: 0;
+}
+
+.g-spot-intro-line {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+@media (min-width: 901px) and (min-height: 621px) {
+  .motion .g-spot .g-dock-sec {
+    top: 12%;
+  }
+}
