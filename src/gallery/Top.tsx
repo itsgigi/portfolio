@@ -23,9 +23,6 @@ export const Nav = () => (
           </a>
         </li>
         <li>
-          <a href="#numbers">Results</a>
-        </li>
-        <li>
           <a href="#process">Process</a>
         </li>
         <li>

@@ -7,7 +7,6 @@ import {
   Finale,
   Folder,
   Lab,
-  Numbers,
   Spotlight,
 } from "./gallery/Middle";
 import { Contact, Footer } from "./gallery/Bottom";
@@ -27,7 +26,7 @@ const App = () => {
         <Statement />
         <Cases />
         <Process />
-        <Numbers />
+        {/* "The work, measured" (Numbers) is hidden for now: put <Numbers /> back here to show it */}
         <Lab />
         <Spotlight />
         <Finale />
