@@ -481,7 +481,7 @@ html.js-snap {
 }
 
 .g-deck-card {
-  --w: clamp(130px, 14vw, 196px);
+  --w: clamp(118px, 12.4vw, 172px);
   position: absolute;
   left: 0;
   top: 0;
@@ -2651,4 +2651,48 @@ html.motion .g-tile {
   margin-top: 2px;
   font-size: 13px;
   color: var(--ink-2);
+}
+
+/* hero cards: the result each project brought, over a dark fade */
+.g-deck-res {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 1px;
+  padding: 40px 12px 12px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.82) 55%);
+  color: #fff;
+  text-align: left;
+}
+
+.g-deck-res strong {
+  font-family: var(--display);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.g-deck-res span {
+  max-width: 13ch;
+  font-size: 11.5px;
+  line-height: 1.25;
+  opacity: 0.9;
+}
+
+.g-deck-res em {
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* bigger calls to action in the hero */
+.g-hero-actions .g-btn {
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: 17px;
 }

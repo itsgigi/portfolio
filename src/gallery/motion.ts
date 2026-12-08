@@ -66,7 +66,8 @@ const deckMotion = () => {
     const f = rel(fanBox);
     const k = i - (n - 1) / 2;
     return {
-      x: f.x + f.w / 2 - W() / 2 + k * 92 * spread(),
+      // spaced so each card shows its result: about three quarters of every card stays visible
+      x: f.x + f.w / 2 - W() / 2 + k * W() * 0.74 * spread(),
       y: f.y + 16 + Math.abs(k) * 10,
       rotation: k * 5,
       scale: 1,
@@ -187,6 +188,7 @@ const deckMotion = () => {
     // played (not scrubbed) as the intro page arrives: the same calm pace however fast you scroll
     const travel = gsap.timeline({ paused: true });
     travel
+      .to(".g-deck-res", { opacity: 0, duration: 0.12 }, 0)
       .fromTo(
         cards,
         {

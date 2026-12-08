@@ -54,14 +54,58 @@ export const Nav = () => (
 
 /** One deck of cards shared by the hero (fan) and the intro (staircase). */
 /** The hero deck. The first six are the client work: they end up filed in the folder further down. */
-export const DECK = [
-  { src: "/img/shot-scafati.jpg", tag: "@scafati", tone: "red" },
-  { src: "/img/domapp.jpg" },
-  { src: "/img/event4.jpg" },
-  { src: "/img/shot-alessia.jpg", tag: "@alessiasflat", tone: "blue" },
-  { src: "/img/sf_screen.jpg" },
-  { src: "/img/event1.jpg" },
-  { src: "/img/shot-viewsource.jpg", tag: "@viewsource", tone: "dark" },
+type DeckCard = {
+  src: string;
+  big: string;
+  what: string;
+  name: string;
+  tag?: string;
+  tone?: string;
+};
+
+export const DECK: DeckCard[] = [
+  {
+    src: "/img/shot-scafati.jpg",
+    big: "+40%",
+    what: "monthly visits",
+    name: "Alessandro Scafati",
+  },
+  {
+    src: "/img/domapp.jpg",
+    big: "4,500+",
+    what: "tickets sold",
+    name: "Days of Milan",
+  },
+  {
+    src: "/img/event4.jpg",
+    big: "40",
+    what: "events, 32 venues",
+    name: "Nights of Milan",
+  },
+  {
+    src: "/img/shot-alessia.jpg",
+    big: "+10%",
+    what: "direct bookings",
+    name: "Alessia's Flat",
+  },
+  {
+    src: "/img/sf_screen.jpg",
+    big: "0 → 1",
+    what: "iOS app, built solo",
+    name: "StreetFrames",
+  },
+  {
+    src: "/img/event1.jpg",
+    big: "10k",
+    what: "Instagram followers",
+    name: "Nights of Milan",
+  },
+  {
+    src: "/img/shot-viewsource.jpg",
+    big: "AI",
+    what: "site-to-code tool",
+    name: "Viewsource",
+  },
 ];
 
 const Hero = () => (
@@ -72,12 +116,7 @@ const Hero = () => (
       <span className="g-gray">what moves the business.</span>
     </h1>
     {/* the cards are drawn by the shared deck; this box only marks where the fan sits */}
-    <div className="g-fan" aria-hidden="true">
-      <span className="g-handle g-handle--blue g-fan-tag-a">@alessiasflat</span>
-      <span className="g-handle g-handle--green g-fan-tag-b">
-        @nightsofmilan
-      </span>
-    </div>
+    <div className="g-fan" aria-hidden="true" />
     <p className="g-hero-sub">
       Software engineer in Milan. React, Next.js and AI, from business
       requirements to production.
@@ -159,6 +198,12 @@ export const DeckZone = ({ children }: { children?: ReactNode }) => (
       {DECK.map((d, i) => (
         <figure key={d.src} className="g-deck-card" style={{ zIndex: 10 + i }}>
           <img src={d.src} alt="" width={640} height={800} />
+          {/* the result each project brought; fades out once the cards leave the hero */}
+          <figcaption className="g-deck-res">
+            <strong>{d.big}</strong>
+            <span>{d.what}</span>
+            <em>{d.name}</em>
+          </figcaption>
         </figure>
       ))}
     </div>
