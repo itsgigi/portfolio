@@ -496,18 +496,24 @@ const touchSnap = () => {
     const y = window.scrollY;
     const dir = Math.sign(y - startY);
     if (!dir || document.querySelector("dialog[open]")) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const vh = window.innerHeight;
+    const max = document.documentElement.scrollHeight - vh;
     const tops = $(".g-page")
       .map((el) =>
         Math.min(max, Math.round(el.getBoundingClientRect().top + y - navH())),
       )
       .sort((a, b) => a - b);
-    const reach = window.innerHeight * 0.3;
-    const target =
-      dir > 0
-        ? tops.find((t) => t > y + 2)
-        : [...tops].reverse().find((t) => t < y - 2);
-    if (target === undefined || Math.abs(target - y) > reach) return;
+    let target: number | undefined;
+    if (dir > 0) {
+      // the next section has come into view: bring it to the top. Inside a long section, keep reading.
+      const next = tops.find((t) => t > y + 2);
+      if (next !== undefined && next - y < vh * 0.8) target = next;
+    } else {
+      // going back up: settle on the start of the section you are entering, if it is close
+      const prev = [...tops].reverse().find((t) => t < y - 2);
+      if (prev !== undefined && y - prev < vh * 0.6) target = prev;
+    }
+    if (target === undefined) return;
     gliding = true;
     tween = gsap.to(window, {
       scrollTo: { y: target, autoKill: true },
