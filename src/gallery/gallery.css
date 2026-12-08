@@ -353,9 +353,15 @@ html.js-snap {
   scroll-behavior: auto;
 }
 
+html.touch-snap {
+  scroll-behavior: auto;
+}
+
+/* small screens: sections are taller than the screen, so native snapping (which pulls you back
+   and makes you swipe twice) is off; motion.ts lines sections up only in the direction you go */
 @media (max-width: 900px), (max-height: 620px) {
   html {
-    scroll-snap-type: y proximity;
+    scroll-snap-type: none;
   }
   .g-page {
     scroll-snap-stop: normal;

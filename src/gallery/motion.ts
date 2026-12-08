@@ -472,10 +472,91 @@ const spotlightMotion = () => {
 const landed = () =>
   `top ${(document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0}px`;
 
+/**
+ * Phones and small screens: sections are taller than the screen, so a page-per-swipe snap would
+ * hide content. Scrolling stays native; when a swipe comes to rest close to the next section's
+ * start (in the direction you were going), a short glide lines it up. It never pulls you back,
+ * so one swipe always moves you on.
+ */
+const touchSnap = () => {
+  const root = document.documentElement;
+  root.classList.add("touch-snap"); // CSS smooth scrolling would fight the glide
+  const navH = () =>
+    (document.querySelector(".g-nav") as HTMLElement | null)?.offsetHeight ?? 0;
+  let touching = false;
+  let idle = 0;
+  let startY = window.scrollY;
+  let moving = false;
+  let gliding = false;
+  let tween: gsap.core.Tween | null = null;
+
+  const settle = () => {
+    if (touching) return; // wait for the finger to lift; momentum then keeps firing scroll events
+    moving = false;
+    const y = window.scrollY;
+    const dir = Math.sign(y - startY);
+    if (!dir || document.querySelector("dialog[open]")) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const tops = $(".g-page")
+      .map((el) =>
+        Math.min(max, Math.round(el.getBoundingClientRect().top + y - navH())),
+      )
+      .sort((a, b) => a - b);
+    const reach = window.innerHeight * 0.3;
+    const target =
+      dir > 0
+        ? tops.find((t) => t > y + 2)
+        : [...tops].reverse().find((t) => t < y - 2);
+    if (target === undefined || Math.abs(target - y) > reach) return;
+    gliding = true;
+    tween = gsap.to(window, {
+      scrollTo: { y: target, autoKill: true },
+      duration: 0.45,
+      ease: "power2.out",
+      onComplete: () => (gliding = false),
+      onInterrupt: () => (gliding = false),
+    });
+  };
+
+  const onScroll = () => {
+    if (gliding) return;
+    if (!moving) {
+      moving = true;
+      startY = lastY;
+    }
+    lastY = window.scrollY;
+    window.clearTimeout(idle);
+    idle = window.setTimeout(settle, 140);
+  };
+  let lastY = window.scrollY;
+  const onStart = () => {
+    touching = true;
+    tween?.kill();
+    gliding = false;
+  };
+  const onEnd = () => {
+    touching = false;
+    window.clearTimeout(idle);
+    idle = window.setTimeout(settle, 140);
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("touchstart", onStart, { passive: true });
+  window.addEventListener("touchend", onEnd, { passive: true });
+  return () => {
+    root.classList.remove("touch-snap");
+    tween?.kill();
+    window.clearTimeout(idle);
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("touchstart", onStart);
+    window.removeEventListener("touchend", onEnd);
+  };
+};
+
 const pageSnap = () => {
   const root = document.documentElement;
   const enabled = () => window.innerWidth > 900 && window.innerHeight > 620;
-  if (!enabled()) return () => {};
+  if (!enabled()) return touchSnap();
   root.classList.add("js-snap");
 
   /*
