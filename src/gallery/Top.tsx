@@ -51,59 +51,180 @@ export const Nav = () => (
 
 /** One deck of cards shared by the hero (fan) and the intro (staircase). */
 /** The hero deck. The first six are the client work: they end up filed in the folder further down. */
+type Widget =
+  | "line"
+  | "steps"
+  | "counter"
+  | "bars"
+  | "gauge"
+  | "donut"
+  | "drop";
+
 type DeckCard = {
+  /** photo used on the staircase when motion is off */
   src: string;
+  kind: Widget;
+  label: string;
   big: string;
-  what: string;
   name: string;
   tag?: string;
   tone?: string;
 };
 
+/**
+ * The hero dashboard. Each widget is one card of the shared deck: it sits in the dashboard,
+ * flies onto the intro staircase, and the first six turn into the project photos in the folder.
+ */
 export const DECK: DeckCard[] = [
   {
     src: "/img/shot-scafati.jpg",
+    kind: "line",
+    label: "Monthly visits",
     big: "+40%",
-    what: "monthly visits",
     name: "Alessandro Scafati",
+    tag: "@scafati",
+    tone: "red",
   },
   {
     src: "/img/domapp.jpg",
-    big: "4,500+",
-    what: "tickets sold",
-    name: "Days of Milan",
+    kind: "steps",
+    label: "Content to live",
+    big: "3d → 2h",
+    name: "Joivy CMS",
   },
   {
     src: "/img/event4.jpg",
-    big: "40",
-    what: "events, 32 venues",
+    kind: "counter",
+    label: "Tickets sold",
+    big: "4,500+",
     name: "Nights of Milan",
   },
   {
     src: "/img/shot-alessia.jpg",
+    kind: "bars",
+    label: "Direct bookings",
     big: "+10%",
-    what: "direct bookings",
     name: "Alessia's Flat",
+    tag: "@alessiasflat",
+    tone: "blue",
   },
   {
     src: "/img/sf_screen.jpg",
-    big: "0 → 1",
-    what: "iOS app, built solo",
-    name: "StreetFrames",
+    kind: "gauge",
+    label: "Performance score",
+    big: "+20",
+    name: "Joivy",
   },
   {
     src: "/img/event1.jpg",
-    big: "10k",
-    what: "Instagram followers",
-    name: "Nights of Milan",
+    kind: "donut",
+    label: "Search time saved",
+    big: "30%",
+    name: "RAG at H14",
   },
   {
     src: "/img/shot-viewsource.jpg",
-    big: "AI",
-    what: "site-to-code tool",
-    name: "Viewsource",
+    kind: "drop",
+    label: "Bounce rate",
+    big: "−60%",
+    name: "Alessandro Scafati",
+    tag: "@viewsource",
+    tone: "dark",
   },
 ];
+
+const Chart = ({ kind }: { kind: Widget }) => {
+  switch (kind) {
+    case "line":
+      return (
+        <svg
+          className="g-w-chart"
+          viewBox="0 0 200 80"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="g-w-area"
+            d="M0 70 C 25 66, 40 60, 60 58 S 100 46, 120 40 S 160 22, 200 10 V80 H0Z"
+          />
+          <path
+            className="g-w-line"
+            pathLength={1}
+            d="M0 70 C 25 66, 40 60, 60 58 S 100 46, 120 40 S 160 22, 200 10"
+          />
+        </svg>
+      );
+    case "drop":
+      return (
+        <svg
+          className="g-w-chart"
+          viewBox="0 0 200 80"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="g-w-line g-w-line--green"
+            pathLength={1}
+            d="M0 12 C 30 14, 50 20, 70 34 S 110 58, 140 62 S 180 68, 200 70"
+          />
+        </svg>
+      );
+    case "bars":
+      return (
+        <div className="g-w-bars">
+          {[38, 46, 42, 55, 51, 62, 68].map((h, i) => (
+            <i key={i} style={{ height: `${h}%` }} />
+          ))}
+        </div>
+      );
+    case "steps":
+      return (
+        <div className="g-w-steps">
+          <span>
+            <i style={{ width: "100%" }} />
+            before
+          </span>
+          <span>
+            <i style={{ width: "12%" }} />
+            now
+          </span>
+        </div>
+      );
+    case "counter":
+      return (
+        <div className="g-w-count">
+          <span className="g-w-live">live</span>
+          <div className="g-w-bars g-w-bars--thin">
+            {[20, 34, 28, 46, 40, 58, 52, 70, 64, 82].map((h, i) => (
+              <i key={i} style={{ height: `${h}%` }} />
+            ))}
+          </div>
+        </div>
+      );
+    case "gauge":
+      return (
+        <svg className="g-w-ring" viewBox="0 0 100 60">
+          <path className="g-w-track" d="M10 55 A40 40 0 0 1 90 55" />
+          <path
+            className="g-w-arc"
+            pathLength={1}
+            d="M10 55 A40 40 0 0 1 90 55"
+          />
+        </svg>
+      );
+    case "donut":
+      return (
+        <svg className="g-w-ring" viewBox="0 0 100 100">
+          <circle className="g-w-track" cx="50" cy="50" r="36" />
+          <circle
+            className="g-w-arc g-w-arc--30"
+            pathLength={1}
+            cx="50"
+            cy="50"
+            r="36"
+          />
+        </svg>
+      );
+  }
+};
 
 const Hero = () => (
   <section id="top" className="g-hero g-page">
@@ -112,8 +233,6 @@ const Hero = () => (
       <br />
       <span className="g-gray">what moves the business.</span>
     </h1>
-    {/* the cards are drawn by the shared deck; this box only marks where the fan sits */}
-    <div className="g-fan" aria-hidden="true" />
     <p className="g-hero-sub">
       Software engineer in Milan. React, Next.js and AI, from business
       requirements to production.
@@ -133,6 +252,21 @@ const Hero = () => (
       >
         See the work
       </a>
+    </div>
+    {/* the dashboard frame; its widgets are cards of the shared deck, placed on these slots */}
+    <div className="g-fan g-dash" aria-hidden="true">
+      <div className="g-dash-bar">
+        <i />
+        <i />
+        <i />
+        <span>luigidiloreto.it/impact</span>
+        <em>● Live</em>
+      </div>
+      <div className="g-dash-grid">
+        {DECK.map((d) => (
+          <div key={d.label} className="g-dash-slot" />
+        ))}
+      </div>
     </div>
   </section>
 );
@@ -165,7 +299,7 @@ const Intro = () => (
     {/* slots where the shared deck lands; their images only show when motion is off */}
     <div className="g-stairs" aria-hidden="true">
       {DECK.map((d, i) => (
-        <div key={d.src} className="g-stair-slot" style={v({ "--i": i })}>
+        <div key={d.label} className="g-stair-slot" style={v({ "--i": i })}>
           {d.tag && (
             <span className={`g-handle g-handle--${d.tone} g-stair-tag`}>
               {d.tag}
@@ -192,15 +326,19 @@ export const DeckZone = ({ children }: { children?: ReactNode }) => (
     <Intro />
     {children}
     <div className="g-deck" aria-hidden="true">
+      <span className="g-deck-probe" />
       {DECK.map((d, i) => (
-        <figure key={d.src} className="g-deck-card" style={{ zIndex: 10 + i }}>
-          <img src={d.src} alt="" width={640} height={800} />
-          {/* the result each project brought; fades out once the cards leave the hero */}
-          <figcaption className="g-deck-res">
+        <figure
+          key={d.label}
+          className={`g-deck-card g-w g-w--${d.kind}`}
+          style={{ zIndex: 10 + i }}
+        >
+          <figcaption className="g-w-head">
+            <span>{d.label}</span>
             <strong>{d.big}</strong>
-            <span>{d.what}</span>
-            <em>{d.name}</em>
           </figcaption>
+          <Chart kind={d.kind} />
+          <em className="g-w-name">{d.name}</em>
         </figure>
       ))}
     </div>

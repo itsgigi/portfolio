@@ -48,9 +48,21 @@ export const prefersReducedMotion = () =>
 const deckMotion = () => {
   const zone = document.querySelector<HTMLElement>(".g-deck-zone");
   const fanBox = document.querySelector<HTMLElement>(".g-fan");
+  const deck = document.querySelector<HTMLElement>(".g-deck");
+  const probe = document.querySelector<HTMLElement>(".g-deck-probe");
   const cards = $(".g-deck-card");
   const slots = $(".g-stair-slot");
-  if (!zone || !fanBox || !cards.length || slots.length < cards.length) return;
+  const dashSlots = $(".g-dash-slot");
+  if (
+    !zone ||
+    !fanBox ||
+    !deck ||
+    !probe ||
+    !cards.length ||
+    slots.length < cards.length ||
+    dashSlots.length < cards.length
+  )
+    return;
   const n = cards.length;
 
   const rel = (el: HTMLElement) => {
@@ -58,32 +70,29 @@ const deckMotion = () => {
     const r = el.getBoundingClientRect();
     return { x: r.left - z.left, y: r.top - z.top, w: r.width, h: r.height };
   };
-  const W = () => cards[0].offsetWidth;
-  const H = () => cards[0].offsetHeight;
-  const spread = () => (window.innerWidth < 700 ? 0.42 : 1);
+  // the size a widget takes once it leaves the dashboard
+  const W = () => probe.offsetWidth;
+  const H = () => probe.offsetHeight;
 
-  const fan = (i: number) => {
-    const f = rel(fanBox);
-    const k = i - (n - 1) / 2;
-    return {
-      // spaced so each card shows its result: about three quarters of every card stays visible
-      x: f.x + f.w / 2 - W() / 2 + k * W() * 0.74 * spread(),
-      y: f.y + 16 + Math.abs(k) * 10,
-      rotation: k * 5,
-      scale: 1,
-    };
+  // layout position inside the zone, ignoring transforms (the dashboard frame animates in and out)
+  const relLayout = (el: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    let node: HTMLElement | null = el;
+    while (node && node !== zone) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
   };
-  const folded = (i: number) => {
-    const f = rel(fanBox);
-    return {
-      x: f.x + f.w / 2 - W() / 2 + (i - n / 2) * 4,
-      y: f.y + f.h + 120,
-      rotation: (i - n / 2) * 2.5,
-      scale: 0.82,
-    };
+  // in the dashboard: each widget fills its slot
+  const dash = (i: number) => {
+    const s = relLayout(dashSlots[i]);
+    return { x: s.x, y: s.y, width: s.w, height: s.h, rotation: 0, scale: 1 };
   };
-  // the pile the deck folds into on its way down: centred on the staircase, so while the page glides
-  // the cards travel with it instead of leaving the screen
+  // the pile the widgets gather into on their way down: centred on the staircase, so while the page
+  // glides the cards travel with it instead of leaving the screen
   const stairsBox = document.querySelector<HTMLElement>(".g-stairs");
   const pile = (i: number) => {
     const b = stairsBox ? rel(stairsBox) : rel(fanBox);
@@ -104,21 +113,21 @@ const deckMotion = () => {
     };
   };
 
-  const tags = $(".g-fan .g-handle");
   const stairTags = $(".g-stair-tag");
   const heroWords = splitWords(
     document.querySelector(".g-hero .g-display") as HTMLElement,
   );
 
-  // start: everything below the fan, hidden
+  // start: the widgets wait just below their slots, hidden
   gsap.set(cards, {
-    x: (i) => folded(i).x,
-    y: (i) => fan(i).y + 240,
+    x: (i) => dash(i).x,
+    y: (i) => dash(i).y + 40,
+    width: (i) => dash(i).width,
+    height: (i) => dash(i).height,
     rotation: 0,
-    scale: 0.86,
+    scale: 0.96,
     opacity: 0,
   });
-  gsap.set(tags, { scale: 0, opacity: 0 });
   gsap.set(stairTags, { scale: 0, opacity: 0 });
 
   const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
@@ -130,56 +139,24 @@ const deckMotion = () => {
       duration: 1.1,
       stagger: 0.08,
     })
-    .to(
-      cards[n - 1],
-      {
-        x: fan(n - 1).x * 0 + folded(n - 1).x,
-        y: fan(0).y,
-        scale: 1,
-        opacity: 1,
-        rotation: 6,
-        duration: 1,
-      },
-      0.35,
-    )
+    .from(fanBox, { opacity: 0, y: 60, scale: 0.96, duration: 1.2 }, 0.3)
     .to(
       cards,
       {
-        y: (i) => fan(i).y,
-        x: (i) => folded(i).x,
+        y: (i) => dash(i).y,
         scale: 1,
         opacity: 1,
-        rotation: 0,
-        duration: 0.6,
-        stagger: { each: 0.03, from: "end" },
+        duration: 0.9,
+        stagger: 0.07,
       },
-      0.9,
+      0.7,
     )
-    .to(
-      cards,
-      {
-        x: (i) => fan(i).x,
-        y: (i) => fan(i).y,
-        rotation: (i) => fan(i).rotation,
-        duration: 1.4,
-      },
-      1.35,
-    )
-    .to(
-      tags,
-      {
-        scale: 1,
-        opacity: 1,
-        duration: 0.8,
-        ease: "back.out(2.4)",
-        stagger: 0.15,
-      },
-      1.9,
-    )
+    // charts draw, bars grow, counters fill
+    .add(() => deck.classList.add("is-live"), 1.1)
     .from(
       ".g-hero-sub, .g-hero-actions",
       { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 },
-      1.8,
+      1.4,
     );
 
   let refreshTravel = () => {};
@@ -188,18 +165,21 @@ const deckMotion = () => {
     // played (not scrubbed) as the intro page arrives: the same calm pace however fast you scroll
     const travel = gsap.timeline({ paused: true });
     travel
-      .to(".g-deck-res", { opacity: 0, duration: 0.12 }, 0)
       .fromTo(
         cards,
         {
-          x: (i) => fan(i).x,
-          y: (i) => fan(i).y,
-          rotation: (i) => fan(i).rotation,
+          x: (i) => dash(i).x,
+          y: (i) => dash(i).y,
+          width: (i) => dash(i).width,
+          height: (i) => dash(i).height,
+          rotation: 0,
           scale: 1,
         },
         {
           x: (i) => pile(i).x,
           y: (i) => pile(i).y,
+          width: () => W(),
+          height: () => H(),
           rotation: (i) => pile(i).rotation,
           scale: (i) => pile(i).scale,
           duration: 0.35,
@@ -207,7 +187,12 @@ const deckMotion = () => {
           immediateRender: false,
         },
       )
-      .to(tags, { scale: 0.5, opacity: 0, duration: 0.15 }, 0)
+      // the empty dashboard frame lifts away with the headline
+      .to(
+        fanBox,
+        { opacity: 0, y: -40, scale: 0.97, duration: 0.3, ease: "power2.in" },
+        0,
+      )
       .to(
         ".g-hero .g-display",
         { y: -60, opacity: 0.25, duration: 0.35, ease: "none" },
@@ -307,8 +292,9 @@ const deckMotion = () => {
           },
           0.85,
         )
-        .set(papers, { opacity: 1 }, 1.45)
-        .set(cards, { opacity: 0 }, 1.45);
+        // the widgets dissolve into the project photos
+        .to(papers, { opacity: 1, duration: 0.35, ease: "none" }, 1.15)
+        .to(cards, { opacity: 0, duration: 0.35, ease: "none" }, 1.15);
 
       const playFolder = () => {
         if (travel.progress() < 1)
@@ -1056,7 +1042,22 @@ export const initMotion = () => {
   const refresh = () => ScrollTrigger.refresh();
   window.addEventListener("load", refresh);
 
+  /* nav turns light while it sits on the dark top of the hero */
+  const nav = document.querySelector<HTMLElement>(".g-nav");
+  const heroEl = document.querySelector<HTMLElement>(".g-hero");
+  const onNav = () => {
+    if (nav && heroEl)
+      nav.classList.toggle(
+        "is-on-dark",
+        window.scrollY < heroEl.offsetHeight * 0.45,
+      );
+  };
+  onNav();
+  window.addEventListener("scroll", onNav, { passive: true });
+
   return () => {
+    window.removeEventListener("scroll", onNav);
+    nav?.classList.remove("is-on-dark");
     window.removeEventListener("load", refresh);
     stopSnap();
     ctx.revert();

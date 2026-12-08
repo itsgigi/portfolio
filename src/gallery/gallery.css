@@ -3001,3 +3001,419 @@ html.motion .g-tile {
     order: 5;
   }
 }
+
+/* ------------------------------------------------------------ hero dashboard: the deck cards are its widgets */
+
+.g-fan.g-dash {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(980px, 100%);
+  height: clamp(280px, min(30vw, 46svh), 380px);
+  margin: clamp(18px, 3vh, 36px) 0 0;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(17, 17, 17, 0.06);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 50px 90px -50px rgba(17, 17, 17, 0.45);
+  text-align: left;
+}
+
+.g-dash-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgba(17, 17, 17, 0.45);
+}
+
+.g-dash-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e4e4e1;
+}
+
+.g-dash-bar span {
+  margin-left: 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #f3f3f2;
+}
+
+.g-dash-bar em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--green);
+  animation: g-blink 2s ease-in-out infinite;
+}
+
+.g-dash-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+
+.g-dash-slot {
+  border-radius: 14px;
+  background: #f5f5f3;
+}
+
+.g-dash-slot:first-child {
+  grid-column: span 2;
+}
+
+@media (max-width: 700px) {
+  .g-fan.g-dash {
+    height: 600px;
+  }
+  .g-dash-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, 1fr);
+  }
+}
+
+/* the size every widget takes once it leaves the dashboard (staircase, folder) */
+.g-deck-probe {
+  position: absolute;
+  visibility: hidden;
+  width: clamp(118px, 12.4vw, 172px);
+  aspect-ratio: 4 / 5;
+}
+
+.g-deck-card.g-w {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 30px -22px rgba(17, 17, 17, 0.45);
+  color: var(--ink);
+  text-align: left;
+}
+
+.g-w-head {
+  display: grid;
+  gap: 2px;
+}
+
+.g-w-head span {
+  font-size: 11px;
+  color: rgba(17, 17, 17, 0.5);
+}
+
+.g-w-head strong {
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.g-w-name {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(17, 17, 17, 0.38);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-w-chart,
+.g-w-bars,
+.g-w-steps,
+.g-w-count,
+.g-w-ring {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* line charts draw themselves when the dashboard goes live */
+.g-w-line {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--ease);
+}
+
+.g-w-line--green {
+  stroke: var(--green);
+}
+
+.g-w-area {
+  fill: rgba(255, 90, 31, 0.1);
+  opacity: 0;
+  transition: opacity 1s 0.8s;
+}
+
+.g-deck.is-live .g-w-line {
+  stroke-dashoffset: 0;
+}
+
+.g-deck.is-live .g-w-area {
+  opacity: 1;
+}
+
+/* bars grow, then keep breathing a little */
+.g-w-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.g-w-bars i {
+  flex: 1;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--blue);
+  opacity: 0.85;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.9s var(--ease);
+}
+
+.g-w-bars i:last-child {
+  opacity: 1;
+}
+
+.g-deck.is-live .g-w-bars i {
+  transform: scaleY(1);
+  animation: g-breathe 3.2s ease-in-out 1.2s infinite alternate;
+}
+
+.g-deck.is-live .g-w-bars i:nth-child(odd) {
+  animation-delay: 1.8s;
+}
+
+.g-w-bars--thin {
+  gap: 2px;
+}
+
+.g-w-bars--thin i {
+  background: var(--green);
+}
+
+.g-w-count {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.g-w-live {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(87, 192, 140, 0.15);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 600;
+  animation: g-blink 2s ease-in-out infinite;
+}
+
+/* before / after bars, the label sits beside its bar */
+.g-w-steps {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+}
+
+.g-w-steps span {
+  display: grid;
+  grid-template-columns: 1fr 34px;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: rgba(17, 17, 17, 0.45);
+}
+
+.g-w-steps i {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: #d9d9d6;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s var(--ease);
+}
+
+.g-w-steps span:last-child i {
+  background: var(--orange);
+}
+
+.g-deck.is-live .g-w-steps i {
+  transform: scaleX(1);
+}
+
+/* gauge and donut */
+.g-w-ring .g-w-track,
+.g-w-ring .g-w-arc {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.g-w-ring .g-w-track {
+  stroke: #eeeeec;
+}
+
+.g-w-ring .g-w-arc {
+  stroke: var(--green);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--ease);
+}
+
+.g-w--donut .g-w-arc {
+  stroke: var(--pink);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.g-deck.is-live .g-w--gauge .g-w-arc {
+  stroke-dashoffset: 0.18;
+}
+
+.g-deck.is-live .g-w--donut .g-w-arc {
+  stroke-dashoffset: 0.7;
+}
+
+@keyframes g-breathe {
+  to {
+    transform: scaleY(0.86);
+  }
+}
+
+@keyframes g-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ------------------------------------------------------------ hero + intro: a deep green that clears into the page */
+
+.g-deck-zone {
+  /* the gradient also runs under the (transparent) nav at the top of the page */
+  margin-top: calc(-1 * var(--nav-h));
+  padding-top: var(--nav-h);
+  background: linear-gradient(
+    180deg,
+    #0a271d 0,
+    #0f3a2a 22svh,
+    #17583f 48svh,
+    #2e8a5f 74svh,
+    #8fd0ac 96svh,
+    #cfeadb 118svh,
+    #eef4f0 140svh,
+    var(--bg) 165svh,
+    var(--bg) 100%
+  );
+}
+
+.g-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.g-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* faint orbits behind the dashboard, like a radar sweep */
+.g-hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 68%;
+  width: min(1400px, 160vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 179px,
+    rgba(255, 255, 255, 0.16) 180px 181px,
+    transparent 182px 240px
+  );
+  mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+  pointer-events: none;
+}
+
+/* a soft light rising from behind the dashboard */
+.g-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 78%;
+  width: min(1100px, 120vw);
+  height: 60%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(214, 244, 92, 0.28),
+    rgba(214, 244, 92, 0) 62%
+  );
+  pointer-events: none;
+}
+
+.g-hero .g-display {
+  font-size: clamp(42px, min(6.2vw, 10.5svh), 96px);
+  color: #fff;
+}
+
+.g-hero .g-display .g-gray {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.g-hero-sub {
+  margin: 14px 0 18px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.g-hero .g-btn--dark {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.g-hero .g-btn--light {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* nav over the dark top of the page */
+.g-nav {
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+
+.g-nav.is-on-dark {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: #fff;
+}
+
+.g-nav.is-on-dark .g-nav-dot::before {
+  background: #fff;
+}
