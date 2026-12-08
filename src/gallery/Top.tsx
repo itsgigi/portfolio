@@ -253,28 +253,11 @@ export const Statement = () => (
   <section className="g-statement g-page g-wrap">
     <p className="g-statement-text g-reveal">
       Whether you're a startup{" "}
-      <span className="g-thumb">
-        <img src="/img/shot-alessia.jpg" alt="" width={80} height={56} />
-      </span>{" "}
-      that needs to ship fast{" "}
-      <span className="g-handle g-handle--blue g-inline">@founder</span> or a
-      team{" "}
-      <span className="g-gray">
-        that needs an engineer who owns the product,{" "}
-        <span className="g-thumb g-thumb--tilt">
-          <img src="/img/event3.jpg" alt="" width={80} height={56} />
-        </span>{" "}
-        I connect business goals{" "}
-        <span className="g-emoji" aria-hidden="true">
-          ◎
-        </span>{" "}
-        to production.
-      </span>
+      <span className="g-handle g-handle--blue g-inline">@founder</span> that
+      needs to ship fast <span className="g-pill g-pill--orange">MVP</span> or a
+      team that needs an engineer who owns the product, I connect business goals{" "}
+      <span className="g-pill g-pill--lime">↗ KPIs</span> to production{" "}
+      <span className="g-pill g-pill--live">● live</span>
     </p>
-    <ul className="g-mini-icons" aria-hidden="true">
-      <li>⚛</li>
-      <li>▲</li>
-      <li>✦</li>
-    </ul>
   </section>
 );

@@ -743,45 +743,16 @@ export const initMotion = () => {
       scrollTrigger: { trigger: ".g-about-head", start: "top 75%" },
     });
 
-    /* ---------------------------------------------------------- statement: words go from light to dark while scrolling */
+    /* ---------------------------------------------------------- statement: black text, the inline chips pop in */
     const stmt = document.querySelector<HTMLElement>(".g-statement-text");
     if (stmt) {
-      const words = splitWords(stmt);
-      // set first, so a refresh that reverts the scrub falls back to light words, never dark ones
-      gsap.set(words, { opacity: 0.14 });
-      gsap.fromTo(
-        words,
-        { opacity: 0.14 },
-        {
-          opacity: 1,
-          ease: "none",
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: ".g-statement",
-            start: "top 85%",
-            end: landed,
-            scrub: 0.6,
-          },
-        },
-      );
-      gsap.from(
-        ".g-statement .g-thumb, .g-statement .g-handle, .g-statement .g-emoji",
-        {
-          scale: 0,
-          rotation: -25,
-          duration: 0.8,
-          ease: "back.out(2.2)",
-          stagger: 0.18,
-          scrollTrigger: { trigger: stmt, start: "top 65%" },
-        },
-      );
-      gsap.from(".g-mini-icons li", {
-        y: 30,
-        opacity: 0,
-        stagger: 0.08,
-        duration: 0.7,
-        ease: "back.out(2)",
-        scrollTrigger: { trigger: ".g-mini-icons", start: "top 95%" },
+      gsap.from(".g-statement .g-handle, .g-statement .g-pill", {
+        scale: 0,
+        rotation: -18,
+        duration: 0.8,
+        ease: "back.out(2.2)",
+        stagger: 0.15,
+        scrollTrigger: { trigger: stmt, start: "top 65%" },
       });
     }
 
