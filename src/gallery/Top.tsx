@@ -75,7 +75,14 @@ type DeckCard = {
  * The hero dashboard. Each widget is one card of the shared deck: it sits in the dashboard,
  * flies onto the intro staircase, and the first six turn into the project photos in the folder.
  */
-export const DECK: DeckCard[] = [
+const ORBIT: [string, string, string][] = [
+  ["9%", "58%", "0s"],
+  ["88%", "36%", "1.2s"],
+  ["95%", "74%", "2.1s"],
+  ["4%", "86%", "0.6s"],
+];
+
+const DECK: DeckCard[] = [
   {
     src: "/img/shot-scafati.jpg",
     kind: "line",
@@ -137,63 +144,107 @@ const Chart = ({ kind }: { kind: Widget }) => {
   switch (kind) {
     case "line":
       return (
-        <svg
-          className="g-w-chart"
-          viewBox="0 0 200 80"
-          preserveAspectRatio="none"
-        >
-          <path
-            className="g-w-area"
-            d="M0 70 C 25 66, 40 60, 60 58 S 100 46, 120 40 S 160 22, 200 10 V80 H0Z"
-          />
-          <path
-            className="g-w-line"
-            pathLength={1}
-            d="M0 70 C 25 66, 40 60, 60 58 S 100 46, 120 40 S 160 22, 200 10"
-          />
-        </svg>
+        <div className="g-w-plot">
+          <svg
+            className="g-w-chart"
+            viewBox="0 0 200 80"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="g-w-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#2856ff" stopOpacity="0.28" />
+                <stop offset="1" stopColor="#2856ff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              className="g-w-area"
+              d="M0 74 L14 70 L26 72 L40 60 L54 64 L68 50 L82 54 L96 40 L110 44 L124 28 L138 34 L152 18 L166 22 L180 8 L200 4 V80 H0Z"
+            />
+            <path
+              className="g-w-line"
+              pathLength={1}
+              d="M0 74 L14 70 L26 72 L40 60 L54 64 L68 50 L82 54 L96 40 L110 44 L124 28 L138 34 L152 18 L166 22 L180 8 L200 4"
+            />
+          </svg>
+          <span className="g-w-tip">+40% visits</span>
+          <span className="g-w-pin" />
+          <div className="g-w-range">
+            <i>1M</i>
+            <i>3M</i>
+            <i className="is-on">6M</i>
+            <i>1Y</i>
+          </div>
+        </div>
       );
     case "drop":
       return (
-        <svg
-          className="g-w-chart"
-          viewBox="0 0 200 80"
-          preserveAspectRatio="none"
-        >
-          <path
-            className="g-w-line g-w-line--green"
-            pathLength={1}
-            d="M0 12 C 30 14, 50 20, 70 34 S 110 58, 140 62 S 180 68, 200 70"
-          />
-        </svg>
+        <div className="g-w-plot">
+          <svg
+            className="g-w-chart"
+            viewBox="0 0 200 80"
+            preserveAspectRatio="none"
+          >
+            <path
+              className="g-w-line"
+              pathLength={1}
+              d="M0 12 L20 14 L36 20 L52 18 L70 34 L88 40 L104 52 L122 56 L140 62 L160 64 L180 68 L200 70"
+            />
+          </svg>
+          <span className="g-w-chip">bounce ↓</span>
+        </div>
       );
     case "bars":
       return (
         <div className="g-w-bars">
-          {[38, 46, 42, 55, 51, 62, 68].map((h, i) => (
-            <i key={i} style={{ height: `${h}%` }} />
+          {[38, 46, 42, 55, 51, 62, 74].map((h, i) => (
+            <i key={i} style={{ height: `${h}%` }}>
+              {i === 6 && <b className="g-w-tip g-w-tip--bar">+10%</b>}
+            </i>
           ))}
         </div>
       );
     case "steps":
       return (
-        <div className="g-w-steps">
+        <div className="g-w-cols">
           <span>
-            <i style={{ width: "100%" }} />
-            before
+            <em>Before</em>
+            <i style={{ height: "88%" }} />
           </span>
           <span>
-            <i style={{ width: "12%" }} />
-            now
+            <em>Now</em>
+            <i style={{ height: "16%" }} />
           </span>
         </div>
       );
     case "counter":
       return (
         <div className="g-w-count">
-          <span className="g-w-live">live</span>
+          <div className="g-w-faces">
+            <img
+              src="/img/nom/nom-18.jpg"
+              alt=""
+              width={24}
+              height={24}
+              loading="lazy"
+            />
+            <img
+              src="/img/nom/nom-5.jpg"
+              alt=""
+              width={24}
+              height={24}
+              loading="lazy"
+            />
+            <img
+              src="/img/nom/nom-12.jpg"
+              alt=""
+              width={24}
+              height={24}
+              loading="lazy"
+            />
+            <span className="g-w-live">● live</span>
+          </div>
           <div className="g-w-bars g-w-bars--thin">
-            {[20, 34, 28, 46, 40, 58, 52, 70, 64, 82].map((h, i) => (
+            {[20, 34, 28, 46, 40, 58, 52, 70, 64, 82, 76, 92].map((h, i) => (
               <i key={i} style={{ height: `${h}%` }} />
             ))}
           </div>
@@ -201,26 +252,39 @@ const Chart = ({ kind }: { kind: Widget }) => {
       );
     case "gauge":
       return (
-        <svg className="g-w-ring" viewBox="0 0 100 60">
-          <path className="g-w-track" d="M10 55 A40 40 0 0 1 90 55" />
+        <svg className="g-w-ring" viewBox="0 0 120 70">
+          <defs>
+            <pattern
+              id="g-hatch"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" fill="#9be18c" />
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="6"
+                stroke="#2c5a26"
+                strokeWidth="1.6"
+              />
+            </pattern>
+          </defs>
+          <path className="g-w-track" d="M14 64 A46 46 0 0 1 106 64" />
           <path
             className="g-w-arc"
             pathLength={1}
-            d="M10 55 A40 40 0 0 1 90 55"
+            d="M14 64 A46 46 0 0 1 106 64"
           />
         </svg>
       );
     case "donut":
       return (
         <svg className="g-w-ring" viewBox="0 0 100 100">
-          <circle className="g-w-track" cx="50" cy="50" r="36" />
-          <circle
-            className="g-w-arc g-w-arc--30"
-            pathLength={1}
-            cx="50"
-            cy="50"
-            r="36"
-          />
+          <circle className="g-w-track" cx="50" cy="50" r="34" />
+          <circle className="g-w-arc" pathLength={1} cx="50" cy="50" r="34" />
         </svg>
       );
   }
@@ -228,6 +292,14 @@ const Chart = ({ kind }: { kind: Widget }) => {
 
 const Hero = () => (
   <section id="top" className="g-hero g-page">
+    {ORBIT.map(([l, t, d], i) => (
+      <span
+        key={i}
+        className="g-orbit-dot"
+        style={{ left: l, top: t, animationDelay: d }}
+        aria-hidden="true"
+      />
+    ))}
     <h1 className="g-display">
       A developer who ships
       <br />
@@ -255,17 +327,44 @@ const Hero = () => (
     </div>
     {/* the dashboard frame; its widgets are cards of the shared deck, placed on these slots */}
     <div className="g-fan g-dash" aria-hidden="true">
-      <div className="g-dash-bar">
-        <i />
-        <i />
-        <i />
-        <span>luigidiloreto.it/impact</span>
-        <em>● Live</em>
-      </div>
-      <div className="g-dash-grid">
-        {DECK.map((d) => (
-          <div key={d.label} className="g-dash-slot" />
-        ))}
+      <nav className="g-dash-side">
+        <span className="g-dash-logo" />
+        <i className="is-on">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+          </svg>
+        </i>
+        <i>
+          <svg viewBox="0 0 24 24">
+            <path d="M5 20V10M12 20V4M19 20v-7" />
+          </svg>
+        </i>
+        <i>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 7h16v12H4zM8 7V5h8v2" />
+          </svg>
+        </i>
+        <i>
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+          </svg>
+        </i>
+      </nav>
+      <div className="g-dash-main">
+        <div className="g-dash-bar">
+          <strong>Impact</strong>
+          <span className="g-dash-tab is-on">Overview</span>
+          <span className="g-dash-tab">Projects</span>
+          <em>● Live</em>
+          <span className="g-dash-round">⌕</span>
+          <img src="/img/luigi.jpg" alt="" width={28} height={28} />
+        </div>
+        <div className="g-dash-grid">
+          {DECK.map((d) => (
+            <div key={d.label} className="g-dash-slot" />
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -333,12 +432,14 @@ export const DeckZone = ({ children }: { children?: ReactNode }) => (
           className={`g-deck-card g-w g-w--${d.kind}`}
           style={{ zIndex: 10 + i }}
         >
-          <figcaption className="g-w-head">
-            <span>{d.label}</span>
-            <strong>{d.big}</strong>
-          </figcaption>
-          <Chart kind={d.kind} />
-          <em className="g-w-name">{d.name}</em>
+          <div className="g-w-in">
+            <div className="g-w-head">
+              <span>{d.label}</span>
+              <strong>{d.big}</strong>
+            </div>
+            <Chart kind={d.kind} />
+            <em className="g-w-name">{d.name}</em>
+          </div>
         </figure>
       ))}
     </div>
