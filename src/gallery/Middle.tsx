@@ -564,42 +564,6 @@ const Dock = () => (
 
 /* ------------------------------------------------------------ process */
 
-const STEPS = [
-  {
-    name: "Discover",
-    big: "01",
-    unit: "the problem",
-    note: "Calls and on-site days with stakeholders and users, to understand the business and what has to move.",
-    tone: "white",
-    r: -6,
-  },
-  {
-    name: "Define",
-    big: "02",
-    unit: "scope & KPIs",
-    note: "Requirements, scope and success KPIs written down and agreed before any code.",
-    tone: "white",
-    r: -2,
-  },
-  {
-    name: "Build",
-    big: "03",
-    unit: "full-stack",
-    note: "Delivery in small, shippable steps, on-site in Milan or remote.",
-    tone: "orange",
-    r: 1.5,
-    badge: "Hands-on",
-  },
-  {
-    name: "Measure",
-    big: "04",
-    unit: "the numbers",
-    note: "We check the KPIs together, keep what worked and iterate on the rest.",
-    tone: "white",
-    r: 6,
-  },
-];
-
 type SpotTile =
   | { img: string; pos?: string }
   | { big: string; small: string; tone: "orange" | "blue" | "lime" | "pink" }
@@ -696,46 +660,212 @@ export const Spotlight = () => (
   </section>
 );
 
-export const Process = () => (
-  <section id="process" className="g-plans-sec g-page g-wrap">
-    <div className="g-plans-copy">
-      <span className="g-chip-icon g-reveal" aria-hidden="true">
-        ◐
-      </span>
-      <h2 className="g-h2">Process</h2>
-      <p className="g-lede g-reveal">
-        How I work with a team, from the first call to the numbers. Contract
-        work from 2 days a week.
-      </p>
-      <a
-        className="g-btn g-btn--dark g-btn--sm g-reveal"
-        href="#contact"
-        onClick={() => track("services_cta_click")}
-      >
-        Let's talk
-      </a>
-    </div>
-    <ol className="g-plans g-plans--steps">
-      {STEPS.map((p) => (
-        <li
-          key={p.name}
-          className={`g-plan g-plan--${p.tone} g-reveal`}
-          style={v({ "--r": `${p.r}deg` })}
-        >
-          <p className="g-plan-name">
-            {p.name}
-            {p.badge && <span>{p.badge}</span>}
-          </p>
-          <p className="g-plan-big">
-            {p.big}
-            <small>{p.unit}</small>
-          </p>
-          <p className="g-plan-note">{p.note}</p>
-        </li>
-      ))}
-    </ol>
-  </section>
+const Tool = ({ slug, name }: { slug: string; name: string }) => (
+  <img
+    className="g-tool"
+    src={`/img/tools/${slug}.svg`}
+    alt={name}
+    title={name}
+    width={26}
+    height={26}
+    loading="lazy"
+  />
 );
+
+const Who = ({
+  img,
+  label,
+  tone,
+}: {
+  img?: string;
+  label?: string;
+  tone?: string;
+}) =>
+  img ? (
+    <img
+      className="g-who"
+      src={img}
+      alt=""
+      width={22}
+      height={22}
+      loading="lazy"
+    />
+  ) : (
+    <span className={`g-who g-who--${tone ?? "blue"}`}>{label}</span>
+  );
+
+/**
+ * Process as a project board: one card per step, joined by connectors like a node graph.
+ * Desktop draws it on a fixed 860 x 620 canvas scaled to the column; phones stack the cards.
+ */
+export const Process = () => {
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      el.style.setProperty("--k", String(Math.min(1, el.clientWidth / 860)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <section id="process" className="g-plans-sec g-page g-wrap">
+      <div className="g-plans-copy">
+        <span className="g-chip-icon g-reveal" aria-hidden="true">
+          ◐
+        </span>
+        <h2 className="g-h2">Process</h2>
+        <p className="g-lede g-reveal">
+          How I work with a team, from the first call to the numbers. Contract
+          work from 2 days a week.
+        </p>
+        <a
+          className="g-btn g-btn--dark g-btn--sm g-reveal"
+          href="#contact"
+          onClick={() => track("services_cta_click")}
+        >
+          Let's talk
+        </a>
+      </div>
+
+      <div className="g-graph" ref={wrap}>
+        <div className="g-graph-canvas">
+          <svg
+            className="g-graph-lines"
+            viewBox="0 0 860 620"
+            aria-hidden="true"
+          >
+            <path className="g-line" d="M375 56 V96" />
+            <path className="g-line" d="M522 168 H562" />
+            <path
+              className="g-line"
+              d="M375 238 V258 Q375 272 389 272 H586 Q600 272 600 286 V300"
+            />
+            <path className="g-line" d="M600 332 V358" />
+            <path className="g-line" d="M600 470 V494" />
+            <path className="g-dash" d="M362 246 C 330 300, 214 268, 206 310" />
+            <path className="g-dash-head" d="M198 301 L206 312 L214 301" />
+            {[
+              [375, 56],
+              [375, 96],
+              [522, 168],
+              [562, 168],
+              [375, 238],
+              [600, 358],
+              [600, 470],
+              [600, 494],
+            ].map(([x, y]) => (
+              <circle
+                key={`${x}-${y}`}
+                className="g-dot"
+                cx={x}
+                cy={y}
+                r="4.5"
+              />
+            ))}
+          </svg>
+
+          <div className="g-node g-node--pill g-n0" data-i="0">
+            <span className="g-muted">Client:</span>
+            <span className="g-node-logo">◆</span>
+            <strong>Your team</strong>
+            <span className="g-faint">Kick-off: week 1</span>
+          </div>
+
+          <div className="g-node g-node--card g-n1" data-i="1">
+            <p className="g-node-title">Discover: the problem</p>
+            <p className="g-node-sub">
+              With <Who label="PM" tone="orange" />{" "}
+              <Who label="CEO" tone="blue" /> <Who img="/img/luigi.jpg" />
+            </p>
+            <div className="g-node-tools">
+              <span className="g-stack-tag">Tools</span>
+              <Tool slug="googlemeet" name="Google Meet" />
+              <Tool slug="notion" name="Notion" />
+              <Tool slug="miro" name="Miro" />
+              <Tool slug="slack" name="Slack" />
+            </div>
+          </div>
+
+          <div className="g-node g-node--pill g-node--far g-n2" data-i="2">
+            <span className="g-node-ring" />
+            <strong>KPIs agreed</strong>
+            <span className="g-faint">Reviewed: weekly</span>
+          </div>
+
+          <div className="g-node g-node--card g-node--tilt g-n3" data-i="3">
+            <p className="g-node-title">Define: scope &amp; KPIs</p>
+            <p className="g-node-sub">
+              Agreed with <Who label="PM" tone="orange" />{" "}
+              <Who label="CEO" tone="blue" /> <Who label="UX" tone="lime" />
+            </p>
+            <svg className="g-grab" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3l14 7-6 2-2 6z" />
+            </svg>
+          </div>
+          <div className="g-node g-node--card g-node--tilt2 g-n4" data-i="4">
+            <p className="g-node-title">Sprint 1: first release</p>
+            <p className="g-node-sub">
+              Owned by <Who img="/img/luigi.jpg" />
+            </p>
+            <div className="g-node-tools">
+              <span className="g-stack-tag">Tools</span>
+              <Tool slug="figma" name="Figma" />
+              <Tool slug="linear" name="Linear" />
+              <Tool slug="github" name="GitHub" />
+            </div>
+          </div>
+
+          <div className="g-node g-node--label g-n5" data-i="5">
+            Then I build
+          </div>
+
+          <div className="g-node g-node--card g-n6" data-i="6">
+            <div className="g-node-head">
+              <img
+                className="g-node-avatar"
+                src="/img/luigi.jpg"
+                alt=""
+                width={48}
+                height={48}
+                loading="lazy"
+              />
+              <div>
+                <p className="g-node-title">Build: full-stack</p>
+                <p className="g-node-sub">Small, shippable steps</p>
+              </div>
+            </div>
+            <div className="g-node-tools">
+              <span className="g-stack-tag">Stack</span>
+              <Tool slug="react" name="React" />
+              <Tool slug="nextdotjs" name="Next.js" />
+              <Tool slug="typescript" name="TypeScript" />
+              <Tool slug="openai" name="OpenAI" />
+              <Tool slug="vercel" name="Vercel" />
+            </div>
+          </div>
+
+          <div className="g-node g-node--card g-node--far g-n7" data-i="7">
+            <div className="g-node-head">
+              <span className="g-node-avatar g-node-avatar--icon">↗</span>
+              <div>
+                <p className="g-node-title">Measure: the numbers</p>
+                <p className="g-node-sub">KPIs checked together</p>
+              </div>
+            </div>
+            <div className="g-node-tools">
+              <span className="g-stack-tag">Tools</span>
+              <Tool slug="googleanalytics" name="Google Analytics" />
+              <Tool slug="posthog" name="PostHog" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 /* ------------------------------------------------------------ marquee */
 

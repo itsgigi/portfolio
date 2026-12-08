@@ -2493,30 +2493,6 @@ html.motion .g-tile {
   }
 }
 
-/* ------------------------------------------------------------ process: four step cards in a fan */
-
-@media (min-width: 901px) {
-  #process {
-    grid-template-columns: 0.7fr 1.3fr;
-  }
-}
-
-.g-plans--steps .g-plan {
-  width: clamp(150px, 12.8vw, 190px);
-  min-height: 260px;
-  margin: 0 -3px;
-}
-
-.g-plans--steps .g-plan-note {
-  opacity: 0.75;
-  font-size: 11.5px;
-  line-height: 1.4;
-}
-
-.g-plans--steps .g-plan-big small {
-  font-family: inherit;
-}
-
 /* ------------------------------------------------------------ Nights of Milan wall: numbers and brands between the photos */
 
 .g-spot-stat,
@@ -2703,36 +2679,330 @@ html.motion .g-tile {
   font-size: 17px;
 }
 
-/* process on phones: a 2 x 2 grid of compact steps instead of a tall column of narrow cards */
+/* ------------------------------------------------------------ process: a project board drawn as a node graph */
+
+@media (min-width: 901px) {
+  #process {
+    grid-template-columns: 0.62fr 1.38fr;
+  }
+}
+
+.g-graph {
+  --k: 1;
+  position: relative;
+  width: 100%;
+  height: calc(620px * var(--k));
+  background-image: radial-gradient(
+    rgba(17, 17, 17, 0.12) 1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+  border-radius: 28px;
+}
+
+.g-graph-canvas {
+  position: absolute;
+  top: 0;
+  left: calc((100% - 860px * var(--k)) / 2);
+  width: 860px;
+  height: 620px;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+
+.g-graph-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.g-line {
+  fill: none;
+  stroke: #7fb0f5;
+  stroke-width: 2;
+}
+
+.g-dash,
+.g-dash-head {
+  fill: none;
+  stroke: #7fb0f5;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.g-dash {
+  stroke-dasharray: 5 6;
+}
+
+.g-dot {
+  fill: var(--bg);
+  stroke: #7fb0f5;
+  stroke-width: 2;
+}
+
+.g-node {
+  position: absolute;
+  background: #fff;
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  box-shadow: 0 22px 40px -26px rgba(17, 17, 17, 0.35);
+  color: var(--ink);
+}
+
+.g-node--pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 16px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.g-node--card {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 20px;
+}
+
+.g-node--label {
+  padding: 7px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* nodes further back in the board: lighter and a touch soft, for depth */
+.g-node--far {
+  opacity: 0.55;
+  filter: blur(0.4px);
+}
+
+.g-node--tilt {
+  rotate: 6deg;
+}
+
+.g-node--tilt2 {
+  rotate: 4deg;
+  box-shadow: 0 30px 50px -24px rgba(17, 17, 17, 0.4);
+}
+
+.g-muted {
+  color: var(--ink-2);
+}
+
+.g-faint {
+  padding-left: 10px;
+  border-left: 1px solid rgba(17, 17, 17, 0.1);
+  color: rgba(17, 17, 17, 0.35);
+  font-size: 13px;
+}
+
+.g-node-logo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #7c8cff, var(--blue));
+  color: #fff;
+  font-size: 13px;
+}
+
+.g-node-ring {
+  width: 22px;
+  height: 22px;
+  border: 5px solid #d9d9d6;
+  border-radius: 7px;
+}
+
+.g-node-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.g-node-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(17, 17, 17, 0.45);
+}
+
+.g-node-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.g-stack-tag {
+  margin-right: 6px;
+  padding: 4px 10px;
+  border: 1px solid #f3dfae;
+  border-radius: 999px;
+  background: #fff8e6;
+  color: #b88a1c;
+  font-size: 11px;
+}
+
+.g-tool {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  box-shadow: 0 4px 8px -4px rgba(0, 0, 0, 0.4);
+}
+
+.g-who {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.g-who--orange {
+  background: #ffe1d1;
+}
+
+.g-who--blue {
+  background: #dde3ff;
+}
+
+.g-who--lime {
+  background: #eefac4;
+}
+
+.g-node-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.g-node-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #fff1e6;
+}
+
+.g-node-avatar--icon {
+  display: grid;
+  place-items: center;
+  background: #efe9ff;
+  color: #6b4fd8;
+  font-size: 20px;
+}
+
+.g-grab {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  width: 20px;
+  height: 20px;
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+/* positions on the 760 x 620 board */
+.g-n0 {
+  left: 196px;
+  top: 0;
+}
+.g-n1 {
+  left: 228px;
+  top: 96px;
+  width: 294px;
+}
+.g-n2 {
+  left: 562px;
+  top: 140px;
+}
+.g-n3 {
+  left: 30px;
+  top: 318px;
+  width: 300px;
+  height: 120px;
+}
+.g-n4 {
+  left: 56px;
+  top: 392px;
+  width: 280px;
+}
+.g-n5 {
+  left: 540px;
+  top: 300px;
+}
+.g-n6 {
+  left: 456px;
+  top: 358px;
+  width: 292px;
+}
+.g-n7 {
+  left: 456px;
+  top: 494px;
+  width: 292px;
+}
+
+/* phones: the board becomes a simple column of the same cards */
 @media (max-width: 900px) {
-  .g-plans--steps {
+  .g-graph {
+    height: auto;
+    background: none;
+  }
+  .g-graph-canvas {
+    position: static;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    width: 100%;
-  }
-  .g-plans--steps .g-plan {
     width: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 16px;
-    gap: 4px;
-    rotate: none;
-    border-radius: 18px;
-    box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.35);
+    height: auto;
+    transform: none;
   }
-  .g-plans--steps .g-plan-big {
-    font-size: 40px;
-  }
-  .g-plans--steps .g-plan-name {
-    font-size: 14px;
-  }
-  .g-plans--steps .g-plan-name span {
+  .g-graph-lines,
+  .g-grab,
+  .g-n2,
+  .g-n5 {
     display: none;
   }
-  .g-plans--steps .g-plan-note {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.35;
+  .g-node {
+    position: relative;
+    inset: auto;
+    width: auto !important;
+    height: auto !important;
+    rotate: none;
+    opacity: 1;
+    filter: none;
+  }
+  .g-node--pill {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 16px;
+    white-space: normal;
+  }
+  .g-n3 {
+    order: 2;
+  }
+  .g-n4 {
+    order: 3;
+  }
+  .g-n6 {
+    order: 4;
+  }
+  .g-n7 {
+    order: 5;
   }
 }

@@ -957,33 +957,49 @@ export const initMotion = () => {
 
     spotlightMotion();
 
-    /* ---------------------------------------------------------- process: the step cards start stacked, then fan out */
-    const plans = $(".g-plan");
-    if (plans.length && window.innerWidth > 560) {
-      // stacked at the centre of the row first
-      const row = plans[0].parentElement as HTMLElement;
-      gsap.fromTo(
-        plans,
-        {
-          x: (_, el: HTMLElement) =>
-            row.clientWidth / 2 -
-            (el.offsetLeft - row.offsetLeft + el.offsetWidth / 2),
-          rotation: 0,
-          y: 120,
-          opacity: 0,
-        },
-        {
-          x: 0,
-          y: 0,
-          opacity: 1,
-          rotation: (_, el: HTMLElement) =>
-            parseFloat(el.style.getPropertyValue("--r")) || 0,
-          duration: 1.3,
-          ease: "expo.out",
-          stagger: 0.05,
-          scrollTrigger: { trigger: ".g-plans-sec", start: "top 60%" },
-        },
+    /* ---------------------------------------------------------- process: the board builds itself, node by node */
+    const nodes = $(".g-graph .g-node").sort(
+      (a, b) => Number(a.dataset.i) - Number(b.dataset.i),
+    );
+    if (nodes.length && window.innerWidth > 900) {
+      const lines = $(
+        ".g-graph .g-line, .g-graph .g-dash, .g-graph .g-dash-head",
       );
+      const dots = $(".g-graph .g-dot");
+      const board = gsap.timeline({
+        scrollTrigger: { trigger: ".g-plans-sec", start: "top 55%" },
+      });
+      board
+        .from(nodes, {
+          opacity: 0,
+          y: 28,
+          scale: 0.94,
+          duration: 0.7,
+          ease: "power3.out",
+          stagger: 0.12,
+          clearProps: "opacity,filter",
+        })
+        .from(lines, { opacity: 0, duration: 0.5, stagger: 0.08 }, 0.25)
+        .from(
+          dots,
+          {
+            scale: 0,
+            transformOrigin: "50% 50%",
+            duration: 0.35,
+            ease: "back.out(3)",
+            stagger: 0.05,
+          },
+          0.35,
+        );
+      // the dragged card keeps floating a little, like it is being held
+      gsap.to(".g-n3, .g-n4", {
+        y: -6,
+        duration: 2.4,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+        stagger: 0.3,
+      });
     }
 
     /* ---------------------------------------------------------- lime band: icons drop in and bounce */
