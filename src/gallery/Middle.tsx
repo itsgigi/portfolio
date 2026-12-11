@@ -405,12 +405,8 @@ export const Lab = () => {
                 <button
                   type="button"
                   onClick={(e) => {
-                    if (p.storeUrl)
-                      window.open(p.storeUrl, "_blank", "noopener");
-                    else {
-                      setOpen({ project: p, origin: e.currentTarget });
-                      track("project_details", { project: p.name });
-                    }
+                    setOpen({ project: p, origin: e.currentTarget });
+                    track("project_details", { project: p.name });
                   }}
                 >
                   <span

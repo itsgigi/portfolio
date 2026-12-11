@@ -10,6 +10,10 @@ export type Project = {
   image?: string;
   stack?: string[];
   bullets?: string[];
+  /** What I did on it, e.g. "Design + full-stack" */
+  role?: string;
+  /** The details worth showing off: a short title and one or two sentences each */
+  highlights?: { title: string; text: string }[];
   isTryable?: boolean;
 };
 

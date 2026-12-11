@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import type { Project } from "../utils/types";
+import { mobileProjects } from "../data/projects";
 
 /**
  * Project detail page, opened as a full-screen overlay.
@@ -317,7 +318,11 @@ export const ProjectPage = ({
 
           {project.image ? (
             <img
-              className="g-pdp-hero"
+              className={
+                mobileProjects.includes(project)
+                  ? "g-pdp-hero g-pdp-hero--phone"
+                  : "g-pdp-hero"
+              }
               src={project.image}
               alt={project.name}
               width={1280}
@@ -342,6 +347,12 @@ export const ProjectPage = ({
               })}
             </dl>
             <aside className="g-pdp-side g-pdp-rise">
+              {project.role && (
+                <div>
+                  <span className="g-pdp-k">Role</span>
+                  <p className="g-pdp-role">{project.role}</p>
+                </div>
+              )}
               {project.impact && (
                 <div>
                   <span className="g-pdp-k">Impact</span>
@@ -369,6 +380,16 @@ export const ProjectPage = ({
                     Visit site ↗
                   </a>
                 )}
+                {project.storeUrl && (
+                  <a
+                    className="g-btn g-btn--dark"
+                    href={project.storeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    App Store ↗
+                  </a>
+                )}
                 <a
                   className="g-btn g-btn--light"
                   href="#contact"
@@ -389,6 +410,23 @@ export const ProjectPage = ({
               </div>
             </aside>
           </div>
+
+          {project.highlights && (
+            <section className="g-pdp-more">
+              <h3 className="g-pdp-more-title g-pdp-rise">Under the hood</h3>
+              <ol className="g-pdp-cards">
+                {project.highlights.map((h, i) => (
+                  <li key={h.title} className="g-pdp-rise">
+                    <span className="g-pdp-n">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h4>{h.title}</h4>
+                    <p>{h.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </article>
       )}
     </dialog>

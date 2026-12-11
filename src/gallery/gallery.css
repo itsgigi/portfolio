@@ -3977,3 +3977,77 @@ html.pdp-open {
   background: #fff;
   color: var(--ink);
 }
+
+.g-pdp-role {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.g-pdp-more {
+  margin-top: clamp(40px, 8vh, 88px);
+}
+
+.g-pdp-more-title {
+  margin-bottom: 18px;
+  font-family: var(--display);
+  font-size: clamp(28px, 3.4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.g-pdp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.g-pdp-cards li {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 220px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #fff;
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.4s;
+}
+
+.g-pdp-cards li:hover {
+  transform: translateY(-4px);
+  background: var(--lime);
+}
+
+.g-pdp-n {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.g-pdp-cards h4 {
+  margin-top: 18px;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.g-pdp-cards p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* app screenshots stay phone-shaped */
+.g-pdp-hero--phone {
+  width: auto;
+  height: min(78vh, 760px);
+  aspect-ratio: 9 / 19.5;
+  margin: 0 auto;
+  border-radius: 40px;
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.45);
+}
