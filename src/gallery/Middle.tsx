@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import gsap from "gsap";
 import { track } from "@vercel/analytics";
 import {
@@ -6,98 +12,10 @@ import {
   mobileProjects,
   showcaseProjects,
 } from "../data/projects";
-import type { Project } from "../utils/types";
+import { ProjectPage, type Opened } from "./ProjectPage";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 const byName = (name: string) => caseStudies.find((p) => p.name === name)!;
-
-/* ------------------------------------------------------------ dialog */
-
-const splitLabel = (bullet: string) => {
-  const match = bullet.match(/^(Problem|What I did|Result):\s*(.*)$/);
-  return match
-    ? { label: match[1], text: match[2] }
-    : { label: null, text: bullet };
-};
-
-export const CaseDialog = ({
-  project,
-  onClose,
-}: {
-  project: Project | null;
-  onClose: () => void;
-}) => {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (project) ref.current?.showModal();
-    else ref.current?.close();
-  }, [project]);
-
-  return (
-    <dialog
-      ref={ref}
-      className="g-modal"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
-    >
-      {project && (
-        <article className="g-modal-body">
-          <button
-            type="button"
-            className="g-modal-close"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            ×
-          </button>
-          {project.client && <p className="g-eyebrow">{project.client}</p>}
-          <h3 className="g-h2">{project.name}</h3>
-          {project.impact && <p className="g-modal-impact">{project.impact}</p>}
-          <p className="g-lede">{project.description}</p>
-          {project.image && (
-            <img
-              className="g-modal-shot"
-              src={project.image}
-              alt=""
-              width={1280}
-              height={800}
-            />
-          )}
-          <dl className="g-modal-points">
-            {project.bullets?.map((b) => {
-              const { label, text } = splitLabel(b);
-              return (
-                <div key={b}>
-                  {label && <dt>{label}</dt>}
-                  <dd>{text}</dd>
-                </div>
-              );
-            })}
-          </dl>
-          {project.stack && (
-            <ul className="g-tags">
-              {project.stack.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          )}
-          {project.url && (
-            <a
-              className="g-btn g-btn--dark"
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit site ↗
-            </a>
-          )}
-        </article>
-      )}
-    </dialog>
-  );
-};
 
 /* ------------------------------------------------------------ folder */
 
@@ -237,10 +155,12 @@ export const Folder = () => {
 /* ------------------------------------------------------------ bento cases */
 
 export const Cases = () => {
-  const [open, setOpen] = useState<Project | null>(null);
-  const show = (name: string) => {
-    const p = byName(name);
-    setOpen(p);
+  const [open, setOpen] = useState<Opened | null>(null);
+  const show = (name: string, e: MouseEvent<HTMLElement>) => {
+    setOpen({
+      project: byName(name),
+      origin: e.currentTarget.closest<HTMLElement>("article"),
+    });
     track("project_details", { project: name });
   };
 
@@ -264,7 +184,7 @@ export const Cases = () => {
           <button
             type="button"
             className="g-btn g-btn--outline g-btn--sm"
-            onClick={() => show("Content CMS")}
+            onClick={(e) => show("Content CMS", e)}
           >
             How it works?
           </button>
@@ -289,7 +209,7 @@ export const Cases = () => {
             <button
               type="button"
               className="g-btn g-btn--outline g-btn--sm"
-              onClick={() => show("Alessandro Scafati")}
+              onClick={(e) => show("Alessandro Scafati", e)}
             >
               Read more
             </button>
@@ -316,7 +236,7 @@ export const Cases = () => {
             <button
               type="button"
               className="g-btn g-btn--outline g-btn--sm"
-              onClick={() => show("Alessia's Flat")}
+              onClick={(e) => show("Alessia's Flat", e)}
             >
               Case study
             </button>
@@ -328,7 +248,7 @@ export const Cases = () => {
             type="button"
             className="g-bcard-corner"
             aria-label="Open case study"
-            onClick={() => show("Internal AI assistant")}
+            onClick={(e) => show("Internal AI assistant", e)}
           >
             ↗
           </button>
@@ -351,13 +271,13 @@ export const Cases = () => {
           <button
             type="button"
             className="g-btn g-btn--dark g-btn--sm"
-            onClick={() => show("Event outreach automation")}
+            onClick={(e) => show("Event outreach automation", e)}
           >
             How it works?
           </button>
         </article>
       </div>
-      <CaseDialog project={open} onClose={() => setOpen(null)} />
+      <ProjectPage opened={open} onClose={() => setOpen(null)} />
     </section>
   );
 };
@@ -427,7 +347,7 @@ export const Numbers = () => (
 export const Lab = () => {
   const track_ = useRef<HTMLUListElement>(null);
   const [progress, setProgress] = useState(0);
-  const [open, setOpen] = useState<Project | null>(null);
+  const [open, setOpen] = useState<Opened | null>(null);
   const items = [...showcaseProjects, ...mobileProjects];
 
   const onScroll = () => {
@@ -484,11 +404,11 @@ export const Lab = () => {
               <li key={p.name} className="g-slide">
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
                     if (p.storeUrl)
                       window.open(p.storeUrl, "_blank", "noopener");
                     else {
-                      setOpen(p);
+                      setOpen({ project: p, origin: e.currentTarget });
                       track("project_details", { project: p.name });
                     }
                   }}
@@ -518,7 +438,7 @@ export const Lab = () => {
           </div>
         </div>
       </div>
-      <CaseDialog project={open} onClose={() => setOpen(null)} />
+      <ProjectPage opened={open} onClose={() => setOpen(null)} />
     </section>
   );
 };

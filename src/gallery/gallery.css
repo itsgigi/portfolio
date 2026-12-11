@@ -3746,3 +3746,234 @@ html.motion .g-tile {
 .g-nav.is-on-dark .g-nav-dot::before {
   background: #fff;
 }
+
+/* ------------------------------------------------------------ project page (overlay) */
+
+html.pdp-open {
+  overflow: hidden;
+}
+
+.g-pdp {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.g-pdp::backdrop {
+  background: transparent;
+}
+
+.g-pdp-bg {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+}
+
+.g-pdp-page {
+  position: relative;
+  width: min(1180px, 100% - 40px);
+  margin: 0 auto;
+  padding: 18px 0 80px;
+}
+
+.g-pdp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-inline: -20px;
+  padding: 12px 20px 18px;
+  background: linear-gradient(var(--bg) 65%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(28px, 6vh, 64px);
+}
+
+.g-pdp-crumb {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.g-pdp-crumb i {
+  margin: 0 4px;
+  font-style: normal;
+  opacity: 0.4;
+}
+
+.g-pdp-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  transition: transform 0.3s var(--ease);
+}
+
+.g-pdp-close:hover {
+  transform: rotate(90deg);
+}
+
+.g-pdp-head {
+  display: grid;
+  gap: 14px;
+  max-width: 860px;
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+
+.g-pdp-title {
+  font-family: var(--display);
+  font-size: clamp(44px, 7vw, 96px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  will-change: transform;
+}
+
+.g-pdp-lede {
+  max-width: 620px;
+  font-size: clamp(17px, 1.5vw, 20px);
+  color: var(--ink-2);
+}
+
+.g-pdp-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  object-fit: cover;
+  object-position: top;
+  background: #e6e6e3;
+}
+
+.g-pdp-hero--plain {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 21 / 9;
+  background: var(--pdp-color, var(--ink));
+  color: #fff;
+}
+
+.g-pdp-hero--plain strong {
+  padding: 0 24px;
+  font-family: var(--display);
+  font-size: clamp(44px, 8vw, 120px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  text-align: center;
+  mix-blend-mode: difference;
+}
+
+.g-pdp-body {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: clamp(20px, 4vw, 56px);
+  margin-top: clamp(28px, 5vh, 56px);
+}
+
+.g-pdp-points {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.g-pdp-points div {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.g-pdp-points dt {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.g-pdp-points dd {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.g-pdp-side {
+  position: sticky;
+  top: 80px;
+  display: grid;
+  gap: 22px;
+  align-self: start;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.g-pdp-k {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.g-pdp-impact {
+  font-family: var(--display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--lime);
+}
+
+.g-pdp-side .g-tags li {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.g-pdp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.g-pdp-side .g-btn--dark {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+@media (max-width: 800px) {
+  .g-pdp-body {
+    grid-template-columns: 1fr;
+  }
+  .g-pdp-side {
+    position: static;
+  }
+  .g-pdp-hero {
+    border-radius: 20px;
+  }
+  .g-pdp-hero--plain {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.g-pdp-side .g-btn--light {
+  background: #fff;
+  color: var(--ink);
+}
