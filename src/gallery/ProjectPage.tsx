@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import type { Project } from "../utils/types";
 import { mobileProjects } from "../data/projects";
+import { ProjectStory } from "./ProjectStory";
 
 /**
  * Project detail page, opened as a full-screen overlay.
@@ -334,6 +335,17 @@ export const ProjectPage = ({
             </div>
           )}
 
+          {project.figures && (
+            <ul className="g-pdp-figures g-pdp-rise">
+              {project.figures.map((f) => (
+                <li key={f.label}>
+                  <strong>{f.value}</strong>
+                  <span>{f.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
           <div className="g-pdp-body">
             <dl className="g-pdp-points">
               {project.bullets?.map((b) => {
@@ -410,6 +422,8 @@ export const ProjectPage = ({
               </div>
             </aside>
           </div>
+
+          {project.story && <ProjectStory chapters={project.story} />}
 
           {project.highlights && (
             <section className="g-pdp-more">

@@ -1,4 +1,5 @@
 import type { Project } from "../utils/types";
+import { templatemarket } from "./templatemarket";
 
 export const showcaseProjects: Project[] = [
   {
@@ -55,6 +56,7 @@ export const showcaseProjects: Project[] = [
 ];
 
 export const caseStudies: Project[] = [
+  templatemarket,
   {
     name: "Alessia's Flat",
     client: "Client · short-term rental",

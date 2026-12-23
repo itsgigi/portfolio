@@ -12,6 +12,7 @@ import {
   mobileProjects,
   showcaseProjects,
 } from "../data/projects";
+import { templatemarket } from "../data/templatemarket";
 import { ProjectPage, type Opened } from "./ProjectPage";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -173,6 +174,58 @@ export const Cases = () => {
         </h2>
       </header>
       <div className="g-bento">
+        <article className="g-bcard g-bcard--feature g-reveal">
+          <div className="g-feature-copy">
+            <p className="g-feature-kicker">
+              <i aria-hidden="true" />
+              Own product, just launched
+            </p>
+            <h3>Templatemarket</h3>
+            <p>
+              A marketplace of animated Next.js websites, built end to end:
+              product, design, code, Stripe payments, SEO, analytics and social
+              launch.
+            </p>
+            <ul className="g-feature-facts">
+              {templatemarket.figures?.slice(0, 3).map((f) => (
+                <li key={f.label}>
+                  <strong>{f.value}</strong>
+                  <span>{f.label}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="g-feature-actions">
+              <button
+                type="button"
+                className="g-btn g-btn--dark g-btn--sm"
+                onClick={(e) => show("Templatemarket", e)}
+              >
+                Read the full story
+              </button>
+              <a
+                className="g-btn g-btn--outline g-btn--sm"
+                href={templatemarket.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  track("project_visit", { project: "Templatemarket" })
+                }
+              >
+                Visit site ↗
+              </a>
+            </div>
+          </div>
+          <div className="g-feature-media">
+            <img
+              src={templatemarket.image}
+              alt="Templatemarket home page, with a carousel of website templates"
+              width={1372}
+              height={857}
+              loading="lazy"
+            />
+          </div>
+        </article>
+
         <article className="g-bcard g-bcard--text g-reveal">
           <span className="g-was">3 days</span>
           <span className="g-big-num g-orange">1–2 h</span>
